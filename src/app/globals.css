@@ -1,0 +1,51 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-campus-bg: #FFFBF7;
+  --color-campus-card: #FFFFFF;
+  --color-campus-orange: #FF6B35;
+  --color-campus-coral: #FF8A5B;
+  --color-campus-border: #F3E8DF;
+  --color-campus-text: #1F1A17;
+  --color-campus-muted: #786B63;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #FFFBF7;
+  color: #1F1A17;
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+html.dark body {
+  background-color: #131110;
+  color: #FAF5F0;
+}
+
+/* Custom scrollbar for warm campus feel */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #E5D4C6;
+  border-radius: 9999px;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #3A322D;
+}

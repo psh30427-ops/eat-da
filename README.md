@@ -1,53 +1,56 @@
-# 잇다(EAT-DA) AI·추천
+# 잇다(EAT-DA) — Part 4: 주문 · 수령 · 정산 · 절약 리포트 MVP
 
-한림대 공동배달 앱의 AI·추천 기능을 샘플 팟으로 확인할 수 있는 React + TypeScript + Vite 프로젝트입니다. 한국어 문장 해석과 모집글 생성은 브라우저에서 규칙 기반으로 처리합니다. 추천 화면은 같은 서버의 추천 API를 호출합니다. 외부 AI API 키는 필요 없습니다.
+한림대학교 캠퍼스 공동배달 플랫폼 **잇다(EAT-DA)**의 4번 파트(주문 진행, 취소·모의 환불, QR/4자리 수령 인증·15분 노쇼, 오주문 분쟁, 알림, 절약 리포트) 독립 실행형 Next.js + TypeScript MVP입니다.
 
-## 실행 및 검증
+- **공개 데모 링크**: https://eatda-order-mvp.vercel.app
+- **상세 DB/API 연동 명세**: [SPEC.md](./SPEC.md)
 
-```powershell
-npm.cmd ci
-npm.cmd run dev
+---
+
+## 빠른 실행
+
+```bash
+npm install
+npm test        # 도메인 엔진 단위 테스트 (7개 파일, 30개 테스트)
+npm run typecheck
+npm run build
+npm run dev     # http://localhost:3000
 ```
 
-터미널에 표시된 로컬 주소를 엽니다.
+---
 
-1. 추천 입력에 “기숙사에서 9천 원으로 함께 먹고 싶어요”를 넣고 **조건 채우기 → 추천받기 → 팟 상세 보기**를 누릅니다. 샘플 피자 팟의 예상 총액은 8,200원입니다.
-2. “오늘 저녁 7시쯤” 같은 시간을 추가하면 한국 시간으로 입력란에 채워집니다. 픽업 시간이 앞뒤 30분 이내인 모집 중 팟만 표시합니다. 샘플 팟은 각 픽업 시각의 20분 전까지 모집하며, 당일 모집 마감이 지났으면 다음 날 일정을 사용합니다.
-3. **모집글 자동 작성**에 “내일 저녁 7시 CLC 앞에서 세 명, 각자 먹기”를 넣습니다. 네 항목이 채워지고, 인원 등 폼 값을 바꾸면 초안도 갱신됩니다.
-4. 시각을 “7시나 8시”로 바꿔 입력하면 추천과 모집 화면 모두에서 직접 선택하라는 안내가 표시됩니다.
+## 디렉터리 구조
 
-```powershell
-npm.cmd test
-npm.cmd run build
+```text
+src/
+├── domain/                       # 프레임워크 독립 순수 TypeScript 엔진 (React/Next 의존 0%)
+│   ├── types.ts                  # 주문·참여자·이슈·정산·알림·리포트 모델
+│   ├── auth.ts                   # 한림대 8자리 학번 회원가입 · 로그인 검증 · 해시
+│   ├── settlement.ts             # 정산 · 10원 내림 단수 플랫폼 흡수 · 분쟁 차감
+│   ├── refund.ts                 # 단계별 취소/환불 · 자동 취소 · 신뢰도
+│   ├── noshow.ts                 # 도착 선언 · QR/4자리 인증 · 15분 노쇼 · 정산 완료
+│   ├── issues.ts                 # 배달 지연 알림 · 오주문/누락 정산 보류 및 해결
+│   ├── savings.ts                # 순수 배달비 절감 리포트 · 캠퍼스 픽업존 비교
+│   ├── orderCreation.ts          # 테스트용 주문 생성 · 모집 중 팟 참여/재참여
+│   └── __tests__/                # Vitest 경계값 단위 테스트
+└── features/
+    ├── auth/                     # 학번 로그인/회원가입 모달 + AuthRepository (LocalStorage / RestApi)
+    ├── orders/
+    │   ├── repository/           # OrderRepository 인터페이스 + LocalStorageMock / RestApi 어댑터
+    │   ├── context/              # EatdaProvider (인증 세션 + externalUserId 주입 지원)
+    │   ├── data/                 # 한림대 시드 주문 8건 + 매장/메뉴 카탈로그
+    │   └── components/           # 통합 헤더/주문 목록/상세/수령인증/분쟁/영수증 UI
+    ├── notifications/            # 앱 내 알림함(읽지 않은 배지) + 실시간 토스트
+    └── report/                   # 월별·유형·픽업존 절약 차트 + 캠퍼스 픽업존 비교
 ```
 
-팟의 자리가 남아 있고 모집 마감 전인 경우에만 추천합니다. 예상 총액은 음식값, 본인까지 포함해 나눈 배달비의 원 단위 올림값, 1인 이용료를 더해 계산합니다. 낮은 예상 총액 순으로 최대 3개를 표시합니다.
+---
 
-## 추천 API
+## 팀 취합 연동 가이드 (박상혁님 · 김재훈님 · 한이진님)
 
-개발 서버에서 `GET /api/recommendations`를 호출하면 현재 팟 목록을 대상으로 추천합니다.
-빌드 결과를 확인할 때는 `npm.cmd exec vite preview`에서도 같은 경로를 사용할 수 있습니다.
-정적 호스팅에 배포할 경우 같은 경로를 팀 서버에 연결해야 합니다.
-
-| 쿼리 | 형식 |
-| --- | --- |
-| `budget` | 양의 정수, 원 단위 |
-| `pickupZone` | CLC 앞 / 기숙사 / 학생회관 |
-| `mealStyle` | 따로 먹어요 / 같이 먹어요 / 상관없어요 |
-| `targetPickupTime` | 선택 사항, Unix 밀리초 |
-
-성공 응답은 `{ results: [...] }`이며 각 항목에는 `pot`, `splitCount`, `deliveryShare`, `total`, `reasons`가 있습니다. 조건에 맞는 팟이 없으면 `results`는 빈 배열입니다. 잘못된 조건은 400, GET 이외의 요청은 405, 데이터 조회 실패는 503을 반환합니다.
-
-`vite.config.ts`에서 `createRecommendationHandler(loadPots)`에 전달하는 데이터 공급 함수를 팀 데이터 조회 함수로 교체합니다. 비동기 함수도 지원하며 매 요청마다 호출합니다. 팀 데이터는 `src/types/pot.ts`의 `Pot` 형태로 반환하면 됩니다. 팀 서버에 붙일 때는 `server/recommendations.ts`의 핸들러에 HTTP 메서드와 쿼리 파라미터를 전달합니다.
-
-## 팀 프로젝트 연동
-
-- **팟 데이터** — [Pot 타입](src/types/pot.ts)에 맞춰 실제 목록을 반환합니다. 가격과 요금은 원 단위, `deliveryFee`는 팟 전체 배달비, `serviceFee`는 개인 이용료, `participants`는 현재 참여자 수입니다. `deadline`과 `pickupTime`은 Unix 밀리초입니다.
-- **팟 상세** — 결과의 `pot.id`를 팀 팟 상세 화면의 식별자로 사용합니다. 현재 데모는 추천 페이지 안에서 상세를 표시합니다.
-- **모집 폼** — [parseRecruitment](src/features/recommendation/parseRecruitment.ts)는 `targetPickupTime`, `pickupZone`, `people`, `mealStyle`을 반환합니다. 누락되거나 모호한 필드는 `undefined`입니다. 팀 폼에 확인된 값만 채우고, 사용자가 검토한 값을 기존 팟 생성 흐름에 넘기면 됩니다. 모집 초안은 [RecruitmentDraft](src/features/recommendation/RecruitmentDraft.tsx)에서 확인할 수 있습니다.
-
-## 현재 팟과 인기 메뉴
-
-`GET /api/pot-insights`에서 현재 모집 중인 팟과 과거 주문 건수가 많은 메뉴 최대 3개를 반환합니다. 선택 쿼리 `day`는 일요일 0부터 토요일 6, `period`는 아침 0부터 야식 4입니다. 시간대는 실제 주문 시각의 한국 시간 기준이며, 과거 주문 필터는 현재 팟 목록에 적용되지 않습니다.
-
-`vite.config.ts`의 `loadPots`는 추천과 현재 팟 조회에서 공통으로 사용합니다. 인기 메뉴는 `createPotInsightsHandler`의 두 번째 인자에 주문 이력 조회 함수를 전달해 팀 데이터에 연결할 수 있습니다. 실제 집계로 연결한 뒤 세 번째 인자인 샘플 표시 여부를 `false`로 바꿉니다.
+1. **백엔드 REST API 전환 (1줄 교체)**  
+   `src/features/orders/repository/index.ts`와 `src/features/auth/repository/index.ts`에서 각각 `RestApiAdapter('/api/v1')` · `RestApiAuthAdapter('/api/v1')`로 변경하면 [SPEC.md](./SPEC.md)의 REST API 규격으로 즉시 전환됩니다.
+2. **공통 로그인 유저 연동 & 데모 계정**  
+   팀 공통 레이아웃에서 `<EatdaProvider externalUserId={session.user.id}>`처럼 로그인 유저 ID를 주입할 수 있습니다. 단독 시연 시에는 학번 회원가입 또는 로그인 모달의 데모 계정(`20245101`~`20245104`, 비밀번호 `1234`)을 사용할 수 있습니다.
+3. **모의 데모 컴포넌트 분리**  
+   `CreateMockOrderModal.tsx`와 헤더 우측 테스트 시뮬레이션 메뉴(`+15분 경과 / 초기화`)는 단독 시연용이므로, 전체 취합 시 한이진님의 실제 팟 탐색·모집 생성 화면으로 대체하면 됩니다.
