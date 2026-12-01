@@ -99,7 +99,7 @@ export function AuthModal() {
                 {isLogin ? '잇다(EAT-DA) 로그인' : '한림대 학우 회원가입'}
               </h2>
               <p className="text-[11px] text-[#786B63] dark:text-[#B8ABA3]">
-                학번 인증으로 공동배달 팟 참여 및 배달비 절약 리포트를 관리하세요
+                브라우저에 저장되는 시연 계정으로 주문과 절약 리포트를 확인하세요.
               </p>
             </div>
           </div>

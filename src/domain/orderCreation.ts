@@ -132,6 +132,7 @@ export function createOrder(
   const orderId = `ord-custom-${now.getTime()}`;
   const order: Order = {
     id: orderId,
+    ...(input.sourcePotId ? { sourcePotId: input.sourcePotId } : {}),
     title: input.title?.trim() || typeDefaultTitle,
     storeName,
     storeCategory: input.storeCategory.trim() || '캠퍼스 배달',

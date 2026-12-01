@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import Link from 'next/link';
+import { Link } from 'react-router-dom';
 import { ArrowRight, Plus, Sparkles } from 'lucide-react';
 import { calculateUserSavingsReport } from '@/domain';
 import { useEatda } from '@/features/orders/context/EatdaProvider';
@@ -109,7 +109,7 @@ export function OrderListPage() {
 
           {currentUser && savingsSummary ? (
             <Link
-              href="/report"
+              to="/report"
               className="inline-flex items-center justify-center gap-2 self-start rounded-2xl bg-white px-4 py-2.5 text-sm font-bold text-[#FF6B35] shadow-xs transition hover:bg-orange-50 sm:self-auto"
             >
               <span>이번 달 {formatWon(savingsSummary.thisMonthSavings)} 절약</span>

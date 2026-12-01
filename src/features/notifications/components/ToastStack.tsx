@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   Bell,
@@ -75,7 +75,7 @@ export function ToastStack() {
               </p>
               {toast.orderId && (
                 <Link
-                  href={`/orders/${toast.orderId}`}
+                  to={`/orders/${toast.orderId}`}
                   onClick={() => dismissToast(toast.id)}
                   className="mt-1.5 inline-block text-xs font-semibold text-[#FF6B35] hover:underline"
                 >

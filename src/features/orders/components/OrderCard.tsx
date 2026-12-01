@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, MapPin, Users } from 'lucide-react';
 import {
   calculateSettlement,
@@ -33,7 +33,7 @@ export function OrderCard({ order }: { order: Order }) {
 
   return (
     <Link
-      href={`/orders/${order.id}`}
+      to={`/orders/${order.id}`}
       className="group block rounded-2xl border border-[#F3E8DF] bg-white p-5 shadow-2xs transition hover:-translate-y-0.5 hover:border-[#FF8A5B]/60 hover:shadow-md dark:border-[#2F2925] dark:bg-[#1E1A17] dark:hover:border-[#FF7A45]/50"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">

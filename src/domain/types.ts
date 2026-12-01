@@ -130,6 +130,7 @@ export interface SettlementBreakdown {
 }
 
 export interface Order {
+  sourcePotId?: string;
   id: string;
   title: string;
   storeName: string;
@@ -253,6 +254,7 @@ export interface CreateOrderParticipantInput {
 }
 
 export interface CreateOrderInput {
+  sourcePotId?: string;
   title?: string;
   storeName: string;
   storeCategory: string;

@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { useEatda } from '@/features/orders/context/EatdaProvider'
+import { parseSeoulDateTime, seoulDateTime } from '@/features/recommendation/pickupTime'
 import { Search, Plus, MapPin, Clock3, Users, ArrowLeft, X, Utensils, ChevronRight, SlidersHorizontal, CheckCircle2 } from 'lucide-react'
 import { categories, pickupPlaces } from './data'
 import { getPots, createPot, joinPot, isPotOpen } from './api'
@@ -14,7 +17,14 @@ const emptyForm = () => ({
   ...defaultSchedule(),
 })
 
+const teamPlaces = { 'CLC 앞': 'CLC', '기숙사': '기숙사 정문' }
+const orderPickupZones = { CLC: 'CLC_FRONT', '기숙사 정문': 'DORM_1', '학생회관': 'STUDENT_UNION' }
+
 function App() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const { orders, actions, virtualNow } = useEatda()
+  const [creatingOrder, setCreatingOrder] = useState(false)
   const [pots, setPots] = useState([])
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('전체')
@@ -31,7 +41,33 @@ function App() {
     setPots(data)
     if (selected) setSelected(data.find((p) => p.id === selected.id) || null)
   }
-  useEffect(() => { refresh() }, [])
+  useEffect(() => {
+    let active = true
+    getPots().then(data => {
+      if (!active) return
+      setPots(data)
+      const state = location.state
+      if (state?.potId) setSelected(data.find(pot => String(pot.id) === state.potId) ?? null)
+      if (state?.recruitment) {
+        const draft = state.recruitment
+        const initial = emptyForm()
+        const place = teamPlaces[draft.pickupZone] ?? draft.pickupZone
+        setForm({
+          ...initial,
+          menu: draft.menu ?? '',
+          type: draft.mealStyle === '같이 먹어요' ? '같이 먹기' : '따로 먹기',
+          place: pickupPlaces.includes(place) ? place : initial.place,
+          maxPeople: Math.min(8, Math.max(2, draft.people)),
+          deadline: seoulDateTime(parseSeoulDateTime(draft.pickupTime) - 20 * 60_000),
+          pickupTime: draft.pickupTime,
+          description: draft.description,
+        })
+        setSelected(null)
+        setShowCreate(true)
+      }
+    })
+    return () => { active = false }
+  }, [location.state])
 
   const filtered = useMemo(() => {
     let result = pots.filter((p) => {
@@ -79,21 +115,41 @@ function App() {
     }
   }
 
+  async function openOrderDemo(pot) {
+    const sourcePotId = String(pot.id)
+    const existing = orders.find(order => order.sourcePotId === sourcePotId)
+    if (existing) return navigate('/orders/' + existing.id)
+    if (creatingOrder) return
+    const pickupZoneId = orderPickupZones[pot.place]
+    if (!pickupZoneId || !pot.foodPrice) return
+    const recruitMinutes = Math.max(5, Math.floor((parseSeoulDateTime(pot.deadline) - virtualNow.getTime()) / 60_000))
+    setCreatingOrder(true)
+    try {
+      const result = await actions.createOrder({
+        sourcePotId,
+        title: pot.menu,
+        storeName: pot.store,
+        storeCategory: pot.category,
+        orderType: 'INDIVIDUAL',
+        pickupZoneId,
+        totalDeliveryFee: pot.deliveryFee,
+        soloDeliveryFee: pot.deliveryFee,
+        minOrderAmount: pot.minOrder,
+        targetParticipantCount: pot.maxPeople,
+        recruitMinutes,
+        leaderItems: [{ id: sourcePotId + '-menu', name: pot.menu, price: pot.foodPrice, quantity: 1 }],
+      })
+      if (result) navigate('/orders/' + result.order.id)
+    } finally {
+      setCreatingOrder(false)
+    }
+  }
+
   const progress = (pot) => Math.min(100, Math.round((pot.currentAmount / pot.minOrder) * 100))
 
   return (
-    <div className="app-shell">
-      <header className="topbar">
-        <div className="topbar-inner">
-          <button className="brand" onClick={() => { setSelected(null); setShowCreate(false) }}>
-            <span className="brand-mark">잇</span><span>잇다</span>
-          </button>
-          <nav><span className="nav-active">팟 탐색</span><span>내 팟 <small>준비 중</small></span></nav>
-          <button className="profile">나</button>
-        </div>
-      </header>
-
-      <main className="main">
+    <div className="pot-app">
+      <div className="main">
         {selected ? (
           <section className="detail-page">
             <button className="back-btn" onClick={() => setSelected(null)}><ArrowLeft size={17}/> 목록으로</button>
@@ -115,6 +171,9 @@ function App() {
                 <button className="primary-btn wide" disabled={!isPotOpen(selected)} onClick={() => handleJoin(selected.id)}>
                   {!isPotOpen(selected) ? '모집이 완료됐어요' : '이 팟에 참여하기'}
                 </button>
+                {orderPickupZones[selected.place] && selected.foodPrice > 0 && (
+                  <button type="button" className="text-btn mt-3" disabled={creatingOrder} onClick={() => void openOrderDemo(selected)}>이 팟으로 주문 시연</button>
+                )}
                 <p className="fineprint">※ 현재 버전은 화면 시연용이며 실제 결제·주문은 진행되지 않습니다.</p>
               </div>
             </div>
@@ -159,7 +218,7 @@ function App() {
             </section>
           </>
         )}
-      </main>
+      </div>
 
       <footer><b>잇다</b><span>한림대학교 캠퍼스 공동배달 서비스 · 팟 탐색/모집 프로토타입</span></footer>
 

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useNavigate } from 'react-router-dom';
 import { MapPin, Store, Users, X } from 'lucide-react';
 import {
   CAMPUS_PICKUP_ZONES,
@@ -29,7 +29,7 @@ interface ParticipantDraft {
 }
 
 export function CreateMockOrderModal() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const {
     users,
     currentUser,
@@ -240,7 +240,7 @@ export function CreateMockOrderModal() {
     if (res) {
       setIsCreateModalOpen(false);
       setTitle('');
-      router.push(`/orders/${res.order.id}`);
+      navigate(`/orders/${res.order.id}`);
     }
   };
 
