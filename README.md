@@ -2,16 +2,29 @@
 
 한림대학교 캠퍼스 공동배달 통합 데모입니다. React와 Vite로 한 앱에서 팟 탐색·참여, AI 추천, 모집글, 학번 로그인, 주문·수령·정산, 절약 리포트를 시연할 수 있습니다.
 
-## 실행 및 검증
+## 팀원용 로컬 실행
 
-```powershell
-npm.cmd ci
-npm.cmd run dev
-npm.cmd test
-npm.cmd run build
+1. [Git](https://git-scm.com/downloads)과 [Node.js 22 LTS](https://nodejs.org/en/download)를 설치합니다. 설치한 뒤 터미널을 새로 열고 `git --version`, `node --version`, `npm --version`으로 확인합니다.
+2. 프로젝트를 둘 폴더에서 아래 명령을 순서대로 실행합니다. Windows에서는 명령 프롬프트(CMD), macOS·Linux에서는 터미널을 사용합니다.
+
+```bash
+git clone --branch integration/pot-ai-flow --single-branch https://github.com/psh30427-ops/eat-da.git
+cd eat-da
+npm ci
+npm run dev
 ```
 
-터미널에 표시된 로컬 주소를 엽니다. 상단의 로그인·회원가입으로 시연 계정을 사용합니다.
+3. 터미널에 표시된 `Local` 주소를 브라우저에서 엽니다. 기본 주소는 `http://localhost:5173`입니다.
+4. 상단 **로그인**에서 시연 계정을 선택해 팟 탐색, AI 추천, 주문·수령을 확인합니다. 로컬 데모 실행에는 별도 `.env` 설정이나 외부 AI API 키가 필요하지 않습니다. 팟과 모집글 초안은 각자 브라우저에 저장됩니다.
+
+실행을 종료하려면 터미널에서 `Ctrl+C`를 누릅니다. 이미 복제했다면 통합 브랜치에서 `git pull`로 최신 변경을 받은 뒤 `npm ci`와 `npm run dev`를 실행합니다.
+
+### 테스트와 빌드
+
+```bash
+npm test
+npm run build
+```
 
 ## 프리뷰 배포 인계
 
