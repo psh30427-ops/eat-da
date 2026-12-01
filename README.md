@@ -2,6 +2,11 @@
 
 한림대학교 캠퍼스 공동배달 통합 데모입니다. React와 Vite로 한 앱에서 팟 탐색·참여, AI 추천, 모집글, 학번 로그인, 주문·수령·정산, 절약 리포트를 시연할 수 있습니다.
 
+## GitHub 링크
+
+- [통합 브랜치](https://github.com/psh30427-ops/eat-da/tree/integration/pot-ai-flow)
+- [파일 정리 커밋 `0b4c3b4`](https://github.com/psh30427-ops/eat-da/commit/0b4c3b4c6b99be4abe3f10ba2af99da13788325b)
+
 ## 실행 및 검증
 
 ```powershell
