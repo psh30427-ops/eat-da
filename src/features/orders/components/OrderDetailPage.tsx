@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -82,7 +82,7 @@ export function OrderDetailPage({ orderId }: { orderId: string }) {
           해당 주문을 찾을 수 없습니다.
         </p>
         <Link
-          href="/"
+          to="/orders"
           className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#FF6B35] px-4 py-2 text-xs font-bold text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
@@ -104,7 +104,7 @@ export function OrderDetailPage({ orderId }: { orderId: string }) {
     <div className="space-y-5">
       <div>
         <Link
-          href="/"
+          to="/orders"
           className="inline-flex items-center gap-1.5 text-xs font-bold text-[#786B63] hover:text-[#FF6B35] dark:text-[#B8ABA3]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />

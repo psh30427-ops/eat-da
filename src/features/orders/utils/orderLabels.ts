@@ -39,6 +39,8 @@ export const PICKUP_ZONE_SHORT_LABEL: Record<PickupZoneId, string> = {
   CLC_FRONT: 'CLC 앞',
   DORM_1: '기숙사 1관',
   DORM_2: '기숙사 2관',
+  ILSUNG_LIBRARY: '일송기념도서관',
+  CHANGUI_HALL: '창의관',
   STUDENT_UNION: '학생회관',
 };
 

@@ -49,9 +49,17 @@ export const CAMPUS_PICKUP_ZONES: Record<PickupZoneId, PickupZoneInfo> = {
     avgDeliveryFeeShare: 1200,
     avgSoloDeliveryFee: 3700,
   },
+  ILSUNG_LIBRARY: {
+    id: 'ILSUNG_LIBRARY', name: '일송기념도서관', shortName: '일송기념도서관', landmark: '일송기념도서관',
+    avgMonthlyGroupCount: 0, avgDeliveryFeeShare: 0, avgSoloDeliveryFee: 0,
+  },
+  CHANGUI_HALL: {
+    id: 'CHANGUI_HALL', name: '창의관', shortName: '창의관', landmark: '창의관',
+    avgMonthlyGroupCount: 0, avgDeliveryFeeShare: 0, avgSoloDeliveryFee: 0,
+  },
 };
 
-const ZONE_DISTANCE_METERS: Record<PickupZoneId, Record<PickupZoneId, number>> = {
+const ZONE_DISTANCE_METERS: Partial<Record<PickupZoneId, Partial<Record<PickupZoneId, number>>>> = {
   CLC_FRONT: { CLC_FRONT: 0, DORM_1: 310, DORM_2: 390, STUDENT_UNION: 160 },
   DORM_1: { CLC_FRONT: 310, DORM_1: 0, DORM_2: 120, STUDENT_UNION: 340 },
   DORM_2: { CLC_FRONT: 390, DORM_1: 120, DORM_2: 0, STUDENT_UNION: 410 },
@@ -149,12 +157,9 @@ export function calculateUserSavingsReport(
     ['FOOD_SHARE', { savings: 0, count: 0 }],
   ]);
 
-  const zoneMap = new Map<PickupZoneId, { savings: number; count: number }>([
-    ['CLC_FRONT', { savings: 0, count: 0 }],
-    ['DORM_1', { savings: 0, count: 0 }],
-    ['DORM_2', { savings: 0, count: 0 }],
-    ['STUDENT_UNION', { savings: 0, count: 0 }],
-  ]);
+  const zoneMap = new Map<PickupZoneId, { savings: number; count: number }>(
+    (Object.keys(CAMPUS_PICKUP_ZONES) as PickupZoneId[]).map(id => [id, { savings: 0, count: 0 }]),
+  );
 
   for (const entry of entries) {
     const ym = toYearMonth(new Date(entry.settledAt));
@@ -235,11 +240,12 @@ export function compareNearbyPickupZones(
   orders: Order[],
 ): PickupZoneComparison[] {
   const allZoneIds = Object.keys(CAMPUS_PICKUP_ZONES) as PickupZoneId[];
-  const nearbyIds = allZoneIds.filter((id) => id !== baseZoneId);
+  const distances = ZONE_DISTANCE_METERS[baseZoneId];
 
-  return nearbyIds.map((zoneId) => {
+  return allZoneIds.flatMap((zoneId) => {
     const zone = CAMPUS_PICKUP_ZONES[zoneId];
-    const distanceMeters = ZONE_DISTANCE_METERS[baseZoneId][zoneId];
+    const distanceMeters = distances?.[zoneId];
+    if (zoneId === baseZoneId || distanceMeters === undefined) return [];
     // 도보 시속 약 4.5km/h (분당 75m) 기준 추가 소요 시간(최소 2분)
     const extraWalkMinutes = Math.max(2, Math.round(distanceMeters / 75));
 
