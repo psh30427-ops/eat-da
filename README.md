@@ -1,56 +1,61 @@
-# 잇다(EAT-DA) — Part 4: 주문 · 수령 · 정산 · 절약 리포트 MVP
+# 잇다 - 팟 탐색·모집 프로토타입
 
-한림대학교 캠퍼스 공동배달 플랫폼 **잇다(EAT-DA)**의 4번 파트(주문 진행, 취소·모의 환불, QR/4자리 수령 인증·15분 노쇼, 오주문 분쟁, 알림, 절약 리포트) 독립 실행형 Next.js + TypeScript MVP입니다.
+한림대학교 캠퍼스 공동배달 서비스 '잇다'의 팟 탐색·모집 기능을 확인하기 위한 React + Vite 프로젝트입니다.
 
-- **공개 데모 링크**: https://eatda-order-mvp.vercel.app
-- **상세 DB/API 연동 명세**: [SPEC.md](./SPEC.md)
+## 1. 준비물
+- Node.js LTS (npm 포함)
+- Visual Studio Code
 
----
+Node.js가 없다면 https://nodejs.org 에서 LTS 버전을 설치하세요.
 
-## 빠른 실행
+## 2. 실행 방법
+1. 이 폴더를 압축 해제합니다.
+2. VS Code에서 `itda-pot-discovery` 폴더를 엽니다.
+3. 상단 메뉴에서 Terminal > New Terminal을 선택합니다.
+4. 아래 명령어를 순서대로 입력합니다.
 
 ```bash
 npm install
-npm test        # 도메인 엔진 단위 테스트 (7개 파일, 30개 테스트)
-npm run typecheck
-npm run build
-npm run dev     # http://localhost:3000
+npm run dev
 ```
 
----
+5. 터미널에 표시되는 주소(보통 http://localhost:5173)를 Ctrl+클릭하거나 브라우저 주소창에 입력합니다.
 
-## 디렉터리 구조
+## 3. 현재 구현된 기능
+- 팟 목록 홈 화면
+- 가게/메뉴/장소 검색
+- 음식 카테고리, 픽업 장소, 주문 방식 필터
+- 마감 임박순 / 참여 인원순 정렬
+- 팟 상세 화면
+- 최소 주문 금액 진행률
+- 팟 생성
+- 팟 참여 및 인원 수 업데이트
+- localStorage를 이용한 새로고침 후 데이터 유지
+- 모바일/PC 반응형 화면
 
+## 4. 파일 구조
 ```text
-src/
-├── domain/                       # 프레임워크 독립 순수 TypeScript 엔진 (React/Next 의존 0%)
-│   ├── types.ts                  # 주문·참여자·이슈·정산·알림·리포트 모델
-│   ├── auth.ts                   # 한림대 8자리 학번 회원가입 · 로그인 검증 · 해시
-│   ├── settlement.ts             # 정산 · 10원 내림 단수 플랫폼 흡수 · 분쟁 차감
-│   ├── refund.ts                 # 단계별 취소/환불 · 자동 취소 · 신뢰도
-│   ├── noshow.ts                 # 도착 선언 · QR/4자리 인증 · 15분 노쇼 · 정산 완료
-│   ├── issues.ts                 # 배달 지연 알림 · 오주문/누락 정산 보류 및 해결
-│   ├── savings.ts                # 순수 배달비 절감 리포트 · 캠퍼스 픽업존 비교
-│   ├── orderCreation.ts          # 테스트용 주문 생성 · 모집 중 팟 참여/재참여
-│   └── __tests__/                # Vitest 경계값 단위 테스트
-└── features/
-    ├── auth/                     # 학번 로그인/회원가입 모달 + AuthRepository (LocalStorage / RestApi)
-    ├── orders/
-    │   ├── repository/           # OrderRepository 인터페이스 + LocalStorageMock / RestApi 어댑터
-    │   ├── context/              # EatdaProvider (인증 세션 + externalUserId 주입 지원)
-    │   ├── data/                 # 한림대 시드 주문 8건 + 매장/메뉴 카탈로그
-    │   └── components/           # 통합 헤더/주문 목록/상세/수령인증/분쟁/영수증 UI
-    ├── notifications/            # 앱 내 알림함(읽지 않은 배지) + 실시간 토스트
-    └── report/                   # 월별·유형·픽업존 절약 차트 + 캠퍼스 픽업존 비교
+itda-pot-discovery/
+├─ index.html
+├─ package.json
+├─ vite.config.js
+├─ README.md
+└─ src/
+   ├─ main.jsx
+   ├─ App.jsx
+   ├─ style.css
+   ├─ data.js
+   └─ api.js
 ```
 
----
+## 5. 중요한 개발 메모
+현재 `src/api.js`는 실제 서버가 아닌 브라우저 localStorage를 사용하는 임시 API입니다.
+따라서 다른 사용자의 기기와 데이터가 공유되지 않고, 실제 결제/배달 주문도 발생하지 않습니다.
 
-## 팀 취합 연동 가이드 (박상혁님 · 김재훈님 · 한이진님)
+팀 백엔드가 정해지면 `src/api.js`의 `getPots`, `getPot`, `createPot`, `joinPot`을 실제 API 주소에 연결해야 합니다. API 명세가 정해지기 전에는 서버 주소나 데이터 형식을 임의로 확정하지 마세요.
 
-1. **백엔드 REST API 전환 (1줄 교체)**  
-   `src/features/orders/repository/index.ts`와 `src/features/auth/repository/index.ts`에서 각각 `RestApiAdapter('/api/v1')` · `RestApiAuthAdapter('/api/v1')`로 변경하면 [SPEC.md](./SPEC.md)의 REST API 규격으로 즉시 전환됩니다.
-2. **공통 로그인 유저 연동 & 데모 계정**  
-   팀 공통 레이아웃에서 `<EatdaProvider externalUserId={session.user.id}>`처럼 로그인 유저 ID를 주입할 수 있습니다. 단독 시연 시에는 학번 회원가입 또는 로그인 모달의 데모 계정(`20245101`~`20245104`, 비밀번호 `1234`)을 사용할 수 있습니다.
-3. **모의 데모 컴포넌트 분리**  
-   `CreateMockOrderModal.tsx`와 헤더 우측 테스트 시뮬레이션 메뉴(`+15분 경과 / 초기화`)는 단독 시연용이므로, 전체 취합 시 한이진님의 실제 팟 탐색·모집 생성 화면으로 대체하면 됩니다.
+## 6. Codex 연결
+VS Code의 Extensions에서 OpenAI Codex 확장을 검색해 설치하고, 안내에 따라 로그인합니다.
+프로젝트 폴더를 연 상태에서 Codex에 다음 작업을 요청할 수 있습니다.
+
+> 이 프로젝트의 구조와 README를 먼저 읽어줘. 현재 팟 탐색·모집 기능을 유지하면서 오류를 점검하고, 실제 백엔드 API 연결을 위해 필요한 API 명세와 수정 지점을 정리해줘. 기존 기능을 임의로 삭제하지 말고 변경 전에 계획을 설명해줘.
