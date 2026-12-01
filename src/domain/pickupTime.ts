@@ -45,3 +45,18 @@ export function parsePickupTime(text: string, now: number): number | undefined {
   const day = seoulDay(now, days.has("내일") ? 1 : 0);
   return parseSeoulDateTime(day + "T" + String(hour).padStart(2, "0") + ":" + String(minuteOfHour).padStart(2, "0"));
 }
+export function formatSchedule(value: string) {
+  return value?.replace('T', ' ')
+}
+
+export function defaultSchedule() {
+  const now = Date.now()
+  return {
+    deadline: seoulDateTime(now + 60 * 60_000),
+    pickupTime: seoulDateTime(now + 90 * 60_000),
+  }
+}
+
+export function deadlineTimestamp(value?: string) {
+  return /^\d{4}-\d{2}-\d{2}T/.test(value ?? '') ? parseSeoulDateTime(value) : undefined
+}

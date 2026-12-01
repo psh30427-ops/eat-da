@@ -1,4 +1,4 @@
-import { POT_PICKUP_ZONES } from './src/domain/potPolicy'
+import { POT_PICKUP_ZONES } from '@/domain/potPolicy'
 
 export const initialPots = [
   { id: 1, store: '마라공방', menu: '마라탕 · 꿔바로우', category: '중식', type: '따로 먹기', place: '일송기념도서관', people: 2, maxPeople: 4, minOrder: 18000, currentAmount: 12500, deadline: '15:40', host: '마라러버', status: '모집 중', emoji: '🥘', color: 'peach', description: '마라탕 같이 주문해요! 각자 먹을 메뉴는 따로 담고 픽업존에서 받아가면 됩니다.' },

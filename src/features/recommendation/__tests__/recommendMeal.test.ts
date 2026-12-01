@@ -1,8 +1,8 @@
 import { strict as assert } from "node:assert";
-import { test } from "node:test";
-import type { Pot } from "../src/types/pot";
-import { parseInsightsQuestion } from "../src/features/recommendation/parseInsightsQuestion";
-import { recommendMeal } from "../src/features/recommendation/recommendMeal";
+import { test } from "vitest";
+import type { Pot } from "../types/pot";
+import { parseInsightsQuestion } from "../parseInsightsQuestion";
+import { recommendMeal } from "../recommendMeal";
 
 test("요일, 시간대, 픽업존, 예상 총액이 맞는 팟만 추천한다", () => {
   const now = Date.parse("2026-11-30T10:00:00+09:00");

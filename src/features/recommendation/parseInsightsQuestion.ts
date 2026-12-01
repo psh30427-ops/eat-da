@@ -1,6 +1,6 @@
-import type { Criteria } from "../../types/pot";
-import { weekdays } from "../../types/potInsights";
-import { hasMultiplePickupTimes } from "./pickupTime";
+import type { Criteria } from "./types/pot";
+import { weekdays } from "./types/potInsights";
+import { hasMultiplePickupTimes } from "@/domain/pickupTime";
 import { parseRequest } from "./parseRequest";
 
 type QuestionScope = { day?: number; period?: number };

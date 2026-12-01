@@ -1,7 +1,7 @@
-import type { Criteria, Pot } from "../../types/pot";
+import type { Criteria, Pot } from "./types/pot";
 
 import { floorTo10 } from "../../domain/settlement";
-import { pickupTolerance } from "./pickupTime";
+import { pickupTolerance } from "@/domain/pickupTime";
 
 export function recommendPots(criteria: Criteria, pots: readonly Pot[], now = Date.now()) {
   return pots

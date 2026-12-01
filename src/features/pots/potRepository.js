@@ -1,8 +1,8 @@
 // 현재는 화면 개발을 위한 localStorage 기반 임시 API입니다.
 // 실제 백엔드가 준비되면 이 파일의 함수 내부를 fetch 요청으로 교체하면 됩니다.
-import { initialPots } from './data'
-import { isPotCapacity, POT_PICKUP_ZONES } from './src/domain/potPolicy'
-import { deadlineTimestamp } from './src/features/recommendation/teamPots'
+import { initialPots } from './seedPots'
+import { isPotCapacity, POT_PICKUP_ZONES } from '@/domain/potPolicy'
+import { deadlineTimestamp } from '@/domain/pickupTime'
 
 export function isPotOpen(pot, now = Date.now()) {
   const deadline = deadlineTimestamp(pot.deadline)

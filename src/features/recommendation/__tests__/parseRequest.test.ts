@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
-import { test } from "node:test";
-import { parseRequest } from "../src/features/recommendation/parseRequest";
+import { test } from "vitest";
+import { parseRequest } from "../parseRequest";
 
 test("예시 문장에서 세 가지 추천 조건을 읽는다", () => {
   assert.deepEqual(parseRequest("8천 원으로 CLC 앞에서 혼자 먹고 싶어"), {
@@ -45,7 +45,7 @@ test("모호하거나 유효하지 않은 시간은 채우지 않는다", () => 
 });
 
 test("오전·오후가 생략돼도 여러 시각 후보를 구분한다", async () => {
-  const { hasMultiplePickupTimes } = await import("../src/features/recommendation/pickupTime");
+  const { hasMultiplePickupTimes } = await import("@/domain/pickupTime");
   assert.equal(hasMultiplePickupTimes("7시나 8시"), true);
   assert.equal(hasMultiplePickupTimes("저녁 7시 반"), false);
   assert.equal(parseRequest("저녁 7시나 8시").targetPickupTime, undefined);

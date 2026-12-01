@@ -1,6 +1,5 @@
 import type { Pot } from "./pot";
 
-export const potInsightsPath = "/api/pot-insights";
 export const weekdays = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"] as const;
 export const periods = [
   { label: "아침 (06~10시)", from: 6, until: 11 },

@@ -1,14 +1,15 @@
 import React, { Suspense, lazy } from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom'
-import App from './App.jsx'
-import { AppShell, EatdaProvider, OrderDetailPage, OrderListPage } from '@/features/orders'
+import PotDiscoveryPage from '@/features/pots/PotDiscoveryPage'
+import { EatdaProvider, OrderDetailPage, OrderListPage } from '@/features/orders'
+import { AppShell } from './app/AppShell'
 import { NotificationDrawer, ToastStack } from '@/features/notifications'
 import { ProfilePage } from '@/features/auth/components/ProfilePage'
 import { AiToolsPage } from '@/features/recommendation/AiToolsPage'
-import './src/app/globals.css'
-import './style.css'
-import './src/features/recommendation/ai-tools.css'
+import './app/globals.css'
+import '@/features/pots/pot-discovery.css'
+import '@/features/recommendation/ai-tools.css'
 
 const SavingsReportPage = lazy(() =>
   import('@/features/report').then(module => ({ default: module.SavingsReportPage })),
@@ -24,7 +25,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <EatdaProvider>
       <AppShell>
         <Routes>
-          <Route path="/" element={<App />} />
+          <Route path="/" element={<PotDiscoveryPage />} />
           <Route path="/ai" element={<AiToolsPage />} />
           <Route path="/orders" element={<OrderListPage />} />
           <Route path="/orders/:id" element={<OrderRoute />} />
