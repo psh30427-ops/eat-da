@@ -28,9 +28,20 @@ npm run build
 
 ## 팀 Vercel 프리뷰 배포
 
-1. 팀원의 Vercel 프로젝트에 이 GitHub 저장소를 연결합니다. 기존 프로젝트가 다른 저장소에 연결되어 있다면, 팀원의 Vercel 계정이나 팀에 이 저장소용 프로젝트를 별도로 추가합니다.
-2. `integration/pot-ai-flow` 브랜치를 **Preview**로 배포합니다. 저장소 루트의 `vercel.json`에 Vite, `npm ci`, `npm run build`, 출력 폴더 `dist`, 앱 경로 새로고침 설정이 들어 있습니다. 프리뷰용 환경 변수는 필요하지 않습니다.
-3. 팀원이 사용할 브라우저에서 프리뷰 주소와 `/ai` 직접 접속을 확인한 뒤, 이 README 상단에 **앱 열기** 링크를 추가합니다. 프리뷰에 접근 제한이 있으면 팀원의 계정에 접근 권한을 부여하거나 팀에서 승인한 방식으로 공유합니다.
+1. Vercel 대시보드에서 `psh30427-ops/eat-da` 저장소에 연결된 프로젝트를 엽니다. 연결된 프로젝트가 없다면 **Add New → Project**에서 저장소를 가져옵니다. 첫 배포가 `main`의 **Production**으로 표시되면 배포 버튼을 누르기 전에 팀에 확인합니다.
+2. 프로젝트의 **Deployments** 탭에서 `integration/pot-ai-flow` 브랜치의 **Preview**를 찾습니다. 이미 있으면 해당 배포를 열고 최신 커밋인지 확인합니다. 새 프리뷰가 필요하면 **Create Deployment**를 누르고 아래 브랜치 주소를 입력합니다.
+
+   ```text
+   https://github.com/psh30427-ops/eat-da/tree/integration/pot-ai-flow
+   ```
+
+3. 배포 환경이 **Preview**인지 확인하고 생성합니다. 저장소 루트의 `vercel.json`에 Vite, `npm ci`, `npm run build`, 출력 폴더 `dist`, 앱 경로 새로고침 설정이 들어 있습니다. 데모에 필요한 별도 환경 변수는 없습니다.
+4. 상태가 **Ready**가 되면 **Visit**으로 앱을 엽니다. 홈과 `/ai` 직접 접속을 확인하고, 공유받을 팀원 계정에서도 주소가 열리는지 확인합니다. 접근 제한이 있다면 팀에서 승인한 방식으로 공유합니다.
+5. 확인한 프리뷰 주소를 팀에 보내고, 이 README 상단에 **앱 열기** 링크를 추가합니다.
+
+프리뷰 검토가 끝날 때까지 `main` 배포와 [PR #1](https://github.com/psh30427-ops/eat-da/pull/1) 병합은 보류합니다.
+
+[Vercel 공식 안내 — Git 브랜치에서 배포 만들기](https://vercel.com/docs/git#creating-a-deployment-from-a-git-reference)
 
 ## 코드 위치
 
