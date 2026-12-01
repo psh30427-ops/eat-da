@@ -1,9 +1,18 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Search, Plus, MapPin, Clock3, Users, ArrowLeft, X, Utensils, ChevronRight, SlidersHorizontal, CheckCircle2 } from 'lucide-react'
 import { categories, pickupPlaces } from './data'
-import { getPots, createPot, joinPot } from './api'
+import { getPots, createPot, joinPot, isPotOpen } from './api'
+import TeamRecommendations from './src/features/recommendation/TeamRecommendations'
+import { defaultSchedule, formatSchedule } from './src/features/recommendation/teamPots'
 
 const money = (n) => `${Number(n).toLocaleString('ko-KR')}원`
+
+const emptyForm = () => ({
+  store: '', menu: '', category: '한식', type: '따로 먹기',
+  place: '일송기념도서관', maxPeople: 4, minOrder: 18000, currentAmount: 0,
+  foodPrice: 0, deliveryFee: 0, serviceFee: 0, description: '',
+  ...defaultSchedule(),
+})
 
 function App() {
   const [pots, setPots] = useState([])
@@ -15,11 +24,7 @@ function App() {
   const [selected, setSelected] = useState(null)
   const [showCreate, setShowCreate] = useState(false)
   const [notice, setNotice] = useState('')
-  const [form, setForm] = useState({
-    store: '', menu: '', category: '한식', type: '따로 먹기',
-    place: '일송기념도서관', maxPeople: 4, minOrder: 18000,
-    currentAmount: 0, deadline: '17:00', description: ''
-  })
+  const [form, setForm] = useState(emptyForm)
 
   async function refresh() {
     const data = await getPots()
@@ -35,7 +40,7 @@ function App() {
         (category === '전체' || p.category === category) &&
         (place === '전체 장소' || p.place === place) &&
         (type === '전체' || p.type === type) &&
-        p.status !== '모집 완료'
+        isPotOpen(p)
     })
     if (sort === '마감 임박순') result = [...result].sort((a, b) => a.deadline.localeCompare(b.deadline))
     if (sort === '인원 적은 순') result = [...result].sort((a, b) => a.people - b.people)
@@ -51,12 +56,16 @@ function App() {
   async function handleCreate(e) {
     e.preventDefault()
     if (!form.store.trim() || !form.menu.trim()) return notify('가게 이름과 메뉴를 입력해 주세요.')
-    const created = await createPot(form)
-    await refresh()
-    setShowCreate(false)
-    setForm({ store: '', menu: '', category: '한식', type: '따로 먹기', place: '일송기념도서관', maxPeople: 4, minOrder: 18000, currentAmount: 0, deadline: '17:00', description: '' })
-    setSelected(created)
-    notify('새로운 팟을 만들었어요!')
+    try {
+      const created = await createPot(form)
+      await refresh()
+      setShowCreate(false)
+      setForm(emptyForm())
+      setSelected(created)
+      notify('새로운 팟을 만들었어요!')
+    } catch (error) {
+      notify(error.message)
+    }
   }
 
   async function handleJoin(id) {
@@ -95,7 +104,7 @@ function App() {
                 <h1>{selected.store}</h1><p className="muted">{selected.menu}</p>
                 <div className="detail-stats">
                   <div><Users/><b>{selected.people}/{selected.maxPeople}명</b><small>현재 참여 인원</small></div>
-                  <div><Clock3/><b>{selected.deadline}</b><small>모집 마감</small></div>
+                  <div><Clock3/><b>{formatSchedule(selected.deadline)}</b><small>모집 마감</small></div>
                   <div><MapPin/><b>{selected.place}</b><small>픽업 장소</small></div>
                 </div>
                 <div className="progress-heading"><b>최소 주문 금액 달성 현황</b><strong>{money(selected.currentAmount)} <span>/ {money(selected.minOrder)}</span></strong></div>
@@ -103,8 +112,8 @@ function App() {
                 <p className="progress-caption">최소 주문 금액까지 {money(Math.max(0, selected.minOrder - selected.currentAmount))} 남았어요.</p>
                 <div className="description"><b>팟 소개</b><p>{selected.description || '함께 주문할 분을 찾고 있어요.'}</p></div>
                 <div className="host-line"><span className="avatar">{selected.host?.[0] || '잇'}</span><span><b>{selected.host}</b><small>팟장</small></span></div>
-                <button className="primary-btn wide" disabled={selected.people >= selected.maxPeople || selected.status === '모집 완료'} onClick={() => handleJoin(selected.id)}>
-                  {selected.people >= selected.maxPeople ? '모집이 완료됐어요' : '이 팟에 참여하기'}
+                <button className="primary-btn wide" disabled={!isPotOpen(selected)} onClick={() => handleJoin(selected.id)}>
+                  {!isPotOpen(selected) ? '모집이 완료됐어요' : '이 팟에 참여하기'}
                 </button>
                 <p className="fineprint">※ 현재 버전은 화면 시연용이며 실제 결제·주문은 진행되지 않습니다.</p>
               </div>
@@ -121,13 +130,18 @@ function App() {
               <div className="hero-art"><span className="art-sun">✦</span><span className="food-bowl">🍜</span><span className="art-spark">✳</span><div className="art-note">같이 시켜요<br/>잇다!</div></div>
             </section>
 
+            <TeamRecommendations pots={pots} onOpenPot={id => {
+              setSelected(pots.find(pot => String(pot.id) === id) ?? null)
+              window.scrollTo(0, 0)
+            }} />
+
             <section className="search-panel">
               <div className="search-box"><Search size={20}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="가게, 메뉴, 픽업 장소를 검색해 보세요"/></div>
               <button className="filter-select"><SlidersHorizontal size={16}/><select value={place} onChange={(e) => setPlace(e.target.value)}><option>전체 장소</option>{pickupPlaces.map((p) => <option key={p}>{p}</option>)}</select></button>
             </section>
 
             <section className="content-section">
-              <div className="section-heading"><div><div className="eyebrow">FIND YOUR POT</div><h2>지금 모집 중인 팟 <span>{filtered.length}</span></h2><p>마음에 드는 팟을 찾아 참여해 보세요.</p></div><button className="primary-btn create-btn" onClick={() => setShowCreate(true)}><Plus size={18}/> 팟 만들기</button></div>
+              <div className="section-heading"><div><div className="eyebrow">FIND YOUR POT</div><h2>지금 모집 중인 팟 <span>{filtered.length}</span></h2><p>마음에 드는 팟을 찾아 참여해 보세요.</p></div><button className="primary-btn create-btn" onClick={() => { setForm(emptyForm()); setShowCreate(true) }}><Plus size={18}/> 팟 만들기</button></div>
               <div className="filter-row">
                 <div className="chips">{categories.map((c) => <button key={c} className={category === c ? 'chip active' : 'chip'} onClick={() => setCategory(c)}>{c}</button>)}</div>
                 <div className="sort-wrap"><select value={type} onChange={(e) => setType(e.target.value)}><option value="전체">전체 주문 방식</option><option>따로 먹기</option><option>같이 먹기</option></select><select value={sort} onChange={(e) => setSort(e.target.value)}><option>마감 임박순</option><option>인원 적은 순</option></select></div>
@@ -136,7 +150,7 @@ function App() {
                 <button className="pot-card" key={pot.id} onClick={() => setSelected(pot)}>
                   <div className={`pot-visual ${pot.color || 'lavender'}`}><span>{pot.emoji}</span><label>{pot.status}</label><small>{pot.category}</small></div>
                   <div className="pot-body"><div className="store-line"><h3>{pot.store}</h3><span className="people"><Users size={14}/>{pot.people}/{pot.maxPeople}</span></div><p className="menu-line">{pot.menu}</p>
-                    <div className="pot-meta"><span><MapPin size={13}/>{pot.place}</span><span><Clock3 size={13}/>{pot.deadline} 마감</span></div>
+                    <div className="pot-meta"><span><MapPin size={13}/>{pot.place}</span><span><Clock3 size={13}/>{formatSchedule(pot.deadline)} 마감</span></div>
                     <div className="mini-progress"><div><span>최소주문 달성률</span><b>{progress(pot)}%</b></div><div className="progress-track"><div style={{ width: `${progress(pot)}%` }}/></div></div>
                     <div className="card-bottom"><span>최소 {money(pot.minOrder)}</span><strong>팟 보기 <ChevronRight size={15}/></strong></div>
                   </div>
@@ -158,7 +172,11 @@ function App() {
             <label>음식 카테고리<select value={form.category} onChange={(e) => updateForm('category', e.target.value)}>{categories.filter(c => c !== '전체').map(c => <option key={c}>{c}</option>)}</select></label>
             <label>주문 방식<select value={form.type} onChange={(e) => updateForm('type', e.target.value)}><option>따로 먹기</option><option>같이 먹기</option></select></label>
             <label>픽업 장소<select value={form.place} onChange={(e) => updateForm('place', e.target.value)}>{pickupPlaces.map(p => <option key={p}>{p}</option>)}</select></label>
-            <label>모집 마감 시간<input type="time" value={form.deadline} onChange={(e) => updateForm('deadline', e.target.value)}/></label>
+            <label>모집 마감 (한국 시간)<input type="datetime-local" required value={form.deadline} onInput={(e) => updateForm('deadline', e.currentTarget.value)}/></label>
+            <label>픽업 예정 (한국 시간)<input type="datetime-local" required value={form.pickupTime} onInput={(e) => updateForm('pickupTime', e.currentTarget.value)}/></label>
+            <label>1인 음식값 (원)<input type="number" required min="1" step="1" value={form.foodPrice || ''} onChange={(e) => updateForm('foodPrice', Number(e.target.value))}/></label>
+            <label>전체 배달비 (원)<input type="number" required min="0" step="1" value={form.deliveryFee} onChange={(e) => updateForm('deliveryFee', Number(e.target.value))}/></label>
+            <label>1인 이용료 (원)<input type="number" required min="0" step="1" value={form.serviceFee} onChange={(e) => updateForm('serviceFee', Number(e.target.value))}/></label>
             <label>최대 참여 인원<select value={form.maxPeople} onChange={(e) => updateForm('maxPeople', Number(e.target.value))}>{[2,3,4,5,6,7,8].map(n => <option key={n} value={n}>{n}명</option>)}</select></label>
             <label>최소 주문 금액<input type="number" min="0" value={form.minOrder} onChange={(e) => updateForm('minOrder', Number(e.target.value))}/></label>
           </div>
