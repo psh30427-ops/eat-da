@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  --color-ink: #14231f;
+  --color-moss: #0f5c4d;
+  --color-moss-deep: #0a4237;
+  --color-sun: #f2b84b;
+  --color-paper: #f5f6f1;
+  --color-line: #d9ddd3;
+  --color-muted: #5d6b65;
+  --color-alert: #b3261e;
+}
+
+body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); }
+:focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; }
