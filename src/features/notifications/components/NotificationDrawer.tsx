@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   Bell,
@@ -108,7 +108,7 @@ export function NotificationDrawer() {
               return (
                 <Link
                   key={item.id}
-                  href={`/orders/${item.orderId}`}
+                  to={`/orders/${item.orderId}`}
                   onClick={() => {
                     if (!isRead) void markNotificationRead(item.id);
                     setIsNotificationOpen(false);

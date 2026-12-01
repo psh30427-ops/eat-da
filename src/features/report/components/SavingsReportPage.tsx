@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { Link } from 'react-router-dom';
 import {
   Bar,
   BarChart,
@@ -262,7 +262,7 @@ export function SavingsReportPage() {
             {report.entries.map((entry) => (
               <Link
                 key={entry.orderId}
-                href={`/orders/${entry.orderId}`}
+                to={`/orders/${entry.orderId}`}
                 className="flex flex-wrap items-center justify-between gap-2 py-3.5 transition hover:bg-orange-50/40 dark:hover:bg-[#241E1B]"
               >
                 <div>

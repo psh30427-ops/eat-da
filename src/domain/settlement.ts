@@ -38,13 +38,14 @@ export function getTotalFoodAmount(order: Order, activeParticipants = getActiveP
 
 /**
  * 현재 주문 상태를 기준으로 정산 내역을 계산한다.
- * - 배달비 & 플랫폼 이용료(1인 300원): 참여자 전원(주도자 포함) 균등(1/N)
+ * - 배달비 & 주문별 1인 플랫폼 이용료(기본 300원): 참여자 전원(주도자 포함) 균등(1/N)
  * - 음식값: MIN_ORDER / INDIVIDUAL = 각자 메뉴, FOOD_SHARE = 총액 1/N
  * - 1/N 단수 10원 미만 내림 차액은 플랫폼 흡수 (주도자 손해 0원)
  * - NO_SHOW 참여자도 정산금 분담에 포함됨
  * - 해결된 오주문(RESOLVED_LEADER_FAULT) / 가게 누락(RESOLVED_STORE_MISSING) 차감 반영
  */
 export function calculateSettlement(order: Order, settledAt?: string): SettlementBreakdown {
+  const platformFeePerPerson = order.platformFeePerPerson ?? PLATFORM_FEE_PER_PERSON;
   const active = getActiveParticipants(order);
   const count = active.length;
 
@@ -59,7 +60,7 @@ export function calculateSettlement(order: Order, settledAt?: string): Settlemen
       deliveryRoundingAbsorption: 0,
       foodRoundingAbsorption: 0,
       totalPlatformAbsorption: 0,
-      platformFeePerPerson: PLATFORM_FEE_PER_PERSON,
+      platformFeePerPerson,
       totalPlatformFeeCollected: 0,
       disputeRefundTotal: 0,
       disputeLeaderDeduction: 0,
@@ -90,7 +91,7 @@ export function calculateSettlement(order: Order, settledAt?: string): Settlemen
 
   const participants: ParticipantSettlement[] = active.map((p) => {
     const foodAmount = isFoodShare && foodSharePerPerson !== null ? foodSharePerPerson : p.menuSubtotal;
-    const platformFee = PLATFORM_FEE_PER_PERSON;
+    const platformFee = platformFeePerPerson;
     const initialPaid = foodAmount + deliveryFeeShare + platformFee;
 
     const resolvedIssues = order.issues.filter(
@@ -135,10 +136,10 @@ export function calculateSettlement(order: Order, settledAt?: string): Settlemen
 
   const leaderGrossPayout = nonLeaderShareSum + totalPlatformAbsorption;
   const hasLeaderInActive = participants.some((p) => p.isLeader);
-  const leaderOwnPlatformFee = hasLeaderInActive ? PLATFORM_FEE_PER_PERSON : 0;
+  const leaderOwnPlatformFee = hasLeaderInActive ? platformFeePerPerson : 0;
 
   const leaderNetPayout = leaderGrossPayout - leaderOwnPlatformFee - disputeLeaderDeduction;
-  const totalPlatformFeeCollected = count * PLATFORM_FEE_PER_PERSON - disputePlatformFeeRefund;
+  const totalPlatformFeeCollected = count * platformFeePerPerson - disputePlatformFeeRefund;
 
   return {
     activeParticipantCount: count,
@@ -150,7 +151,7 @@ export function calculateSettlement(order: Order, settledAt?: string): Settlemen
     deliveryRoundingAbsorption,
     foodRoundingAbsorption,
     totalPlatformAbsorption,
-    platformFeePerPerson: PLATFORM_FEE_PER_PERSON,
+    platformFeePerPerson,
     totalPlatformFeeCollected,
     disputeRefundTotal,
     disputeLeaderDeduction,

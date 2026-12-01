@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { Link } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import {
   BarChart3,
   Bell,
@@ -21,7 +21,7 @@ import { useEatda } from '@/features/orders/context/EatdaProvider';
 import { CreateMockOrderModal } from './CreateMockOrderModal';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const { pathname } = useLocation();
   const {
     currentUser,
     clockOffsetMs,
@@ -64,7 +64,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     hour12: false,
   });
 
-  const isOrdersActive = pathname === '/' || pathname.startsWith('/orders');
+  const isOrdersActive = pathname.startsWith('/orders');
   const isReportActive = pathname.startsWith('/report');
 
   const handleOpenNotifications = () => {
@@ -81,7 +81,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <header className="border-b border-[#F3E8DF] bg-white/95 backdrop-blur-md dark:border-[#2F2925] dark:bg-[#1E1A17]/95">
           <div className="mx-auto flex h-15 max-w-5xl items-center justify-between gap-2 px-4">
             <div className="flex items-center gap-6">
-              <Link href="/" className="flex items-center gap-2 shrink-0">
+              <Link to="/" className="flex items-center gap-2 shrink-0">
                 <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF6B35] to-[#FF8A5B] text-white shadow-xs">
                   <UtensilsCrossed className="h-4 w-4" />
                 </span>
@@ -96,8 +96,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
 
               <nav className="hidden items-center gap-1 md:flex">
+                <Link to="/" className="rounded-xl px-3.5 py-2 text-sm font-semibold" aria-current={pathname === '/' ? 'page' : undefined}>팟 탐색</Link>
+                <Link to="/ai" className="rounded-xl px-3.5 py-2 text-sm font-semibold" aria-current={pathname === '/ai' ? 'page' : undefined}>AI·추천</Link>
                 <Link
-                  href="/"
+                  to="/orders"
                   className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
                     isOrdersActive
                       ? 'bg-orange-50 text-[#FF6B35] dark:bg-[#2A201B] dark:text-[#FF7A45]'
@@ -108,7 +110,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <span>주문 · 수령</span>
                 </Link>
                 <Link
-                  href="/report"
+                  to="/report"
                   className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
                     isReportActive
                       ? 'bg-orange-50 text-[#FF6B35] dark:bg-[#2A201B] dark:text-[#FF7A45]'
@@ -217,6 +219,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       신뢰도 {currentUser.trustScore}
                     </span>
                   </div>
+                  <Link to="/profile" className="rounded-xl px-2 py-2 text-xs font-semibold">프로필</Link>
                   <button
                     type="button"
                     onClick={() => void auth.logout()}
@@ -252,15 +255,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
       </div>
 
-      <main className="mx-auto max-w-5xl px-4 pb-24 pt-6 md:pb-12">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 md:pb-12">{children}</main>
       <CreateMockOrderModal />
       <AuthModal />
 
       {/* Mobile bottom navigation */}
       <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#F3E8DF] bg-white/95 backdrop-blur-md dark:border-[#2F2925] dark:bg-[#1E1A17]/95 md:hidden">
-        <div className="mx-auto grid max-w-md grid-cols-3">
+        <div className="mx-auto grid max-w-md grid-cols-5">
+          <Link to="/" className="flex items-center justify-center py-2.5 text-[11px] font-semibold">팟 탐색</Link>
+          <Link to="/ai" className="flex items-center justify-center py-2.5 text-[11px] font-semibold">AI·추천</Link>
           <Link
-            href="/"
+            to="/orders"
             className={`flex flex-col items-center justify-center gap-0.5 py-2.5 text-[11px] font-semibold ${
               isOrdersActive ? 'text-[#FF6B35]' : 'text-[#786B63] dark:text-[#B8ABA3]'
             }`}
@@ -269,7 +274,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span>주문 · 수령</span>
           </Link>
           <Link
-            href="/report"
+            to="/report"
             className={`flex flex-col items-center justify-center gap-0.5 py-2.5 text-[11px] font-semibold ${
               isReportActive ? 'text-[#FF6B35]' : 'text-[#786B63] dark:text-[#B8ABA3]'
             }`}

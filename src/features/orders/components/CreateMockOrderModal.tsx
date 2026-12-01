@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useNavigate } from 'react-router-dom';
 import { MapPin, Store, Users, X } from 'lucide-react';
 import {
   CAMPUS_PICKUP_ZONES,
@@ -17,7 +17,7 @@ import {
 } from '@/features/orders/data/storeCatalog';
 import { formatWon, ORDER_TYPE_LABEL } from '@/features/orders/utils/orderLabels';
 
-const ZONE_IDS: PickupZoneId[] = ['CLC_FRONT', 'DORM_1', 'DORM_2', 'STUDENT_UNION'];
+const ZONE_IDS = Object.keys(CAMPUS_PICKUP_ZONES) as PickupZoneId[];
 const ORDER_TYPES: OrderType[] = ['MIN_ORDER', 'INDIVIDUAL', 'FOOD_SHARE'];
 const CUSTOM_MENU_VALUE = '__custom__';
 
@@ -29,7 +29,7 @@ interface ParticipantDraft {
 }
 
 export function CreateMockOrderModal() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const {
     users,
     currentUser,
@@ -240,7 +240,7 @@ export function CreateMockOrderModal() {
     if (res) {
       setIsCreateModalOpen(false);
       setTitle('');
-      router.push(`/orders/${res.order.id}`);
+      navigate(`/orders/${res.order.id}`);
     }
   };
 
