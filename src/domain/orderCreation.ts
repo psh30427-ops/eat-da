@@ -37,6 +37,11 @@ export function createOrder(
     throw new DomainRuleError('INVALID_SOLO_DELIVERY_FEE', '단독 배달비는 0원 이상이어야 합니다.');
   }
 
+  if (input.platformFeePerPerson !== undefined &&
+      (!Number.isSafeInteger(input.platformFeePerPerson) || input.platformFeePerPerson < 0)) {
+    throw new DomainRuleError('INVALID_PLATFORM_FEE', '1인 이용료는 0원 이상의 정수여야 합니다.');
+  }
+
   const isFoodShare = input.orderType === 'FOOD_SHARE';
   const targetParticipantCount = Math.max(2, Math.floor(input.targetParticipantCount || 2));
 
@@ -133,6 +138,7 @@ export function createOrder(
   const order: Order = {
     id: orderId,
     ...(input.sourcePotId ? { sourcePotId: input.sourcePotId } : {}),
+    ...(input.platformFeePerPerson !== undefined ? { platformFeePerPerson: input.platformFeePerPerson } : {}),
     title: input.title?.trim() || typeDefaultTitle,
     storeName,
     storeCategory: input.storeCategory.trim() || '캠퍼스 배달',

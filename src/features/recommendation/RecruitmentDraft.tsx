@@ -1,3 +1,4 @@
+import { isPotCapacity, MIN_POT_PEOPLE, MAX_POT_PEOPLE } from "@/domain/potPolicy";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { mealStyles, pickupZones, type Criteria } from "../../types/pot";
 import { parseRecruitment } from "./parseRecruitment";
@@ -268,9 +269,10 @@ export function RecruitmentDraft({ seed, onApply }: {
           />
         </label>
         {editedDraft !== null && <p className="draft-edit-note">{storageStatus === "saved" && "이 브라우저에 임시 저장했어요. "}{storageStatus === "unavailable" && "이 브라우저에서는 임시 저장할 수 없어요. "}폼의 최신 조건으로 다시 작성하려면 자동 초안으로 되돌려 주세요.</p>}
+        {hasCount && !isPotCapacity(count) && <p className="draft-edit-note" role="status">팟에 적용하려면 모집 인원을 {MIN_POT_PEOPLE}~{MAX_POT_PEOPLE}명으로 수정해 주세요.</p>}
         <div className="draft-actions">
           <button type="button" onClick={saveToList} disabled={!draft.trim()}>{activeId ? "저장된 초안 업데이트" : "목록에 초안 저장"}</button>
-          <button type="button" className="restore-draft" disabled={!complete} onClick={() => onApply({
+          <button type="button" className="restore-draft" disabled={!complete || !isPotCapacity(count)} onClick={() => onApply({
             menu, pickupTime: pickupDate + "T" + pickupClock, pickupZone, people: count, mealStyle, description: draft,
           })}>팟 만들기 폼에 적용</button>
           <button type="button" onClick={copyDraft} disabled={!canCopy}>모집글 복사</button>

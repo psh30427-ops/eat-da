@@ -17,7 +17,7 @@ import {
 } from '@/features/orders/data/storeCatalog';
 import { formatWon, ORDER_TYPE_LABEL } from '@/features/orders/utils/orderLabels';
 
-const ZONE_IDS: PickupZoneId[] = ['CLC_FRONT', 'DORM_1', 'DORM_2', 'STUDENT_UNION'];
+const ZONE_IDS = Object.keys(CAMPUS_PICKUP_ZONES) as PickupZoneId[];
 const ORDER_TYPES: OrderType[] = ['MIN_ORDER', 'INDIVIDUAL', 'FOOD_SHARE'];
 const CUSTOM_MENU_VALUE = '__custom__';
 

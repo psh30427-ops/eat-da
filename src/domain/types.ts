@@ -12,7 +12,7 @@ export type OrderStatus =
 
 export type ParticipantStatus = 'JOINED' | 'CANCELLED' | 'PICKED_UP' | 'NO_SHOW';
 
-export type PickupZoneId = 'CLC_FRONT' | 'DORM_1' | 'DORM_2' | 'STUDENT_UNION';
+export type PickupZoneId = 'CLC_FRONT' | 'DORM_1' | 'DORM_2' | 'STUDENT_UNION' | 'ILSUNG_LIBRARY' | 'CHANGUI_HALL';
 
 export type IssueType = 'WRONG_MENU' | 'MISSING_ITEM';
 
@@ -131,6 +131,7 @@ export interface SettlementBreakdown {
 
 export interface Order {
   sourcePotId?: string;
+  platformFeePerPerson?: number;
   id: string;
   title: string;
   storeName: string;
@@ -255,6 +256,7 @@ export interface CreateOrderParticipantInput {
 
 export interface CreateOrderInput {
   sourcePotId?: string;
+  platformFeePerPerson?: number;
   title?: string;
   storeName: string;
   storeCategory: string;

@@ -1,5 +1,6 @@
 import type { Criteria, Pot } from "../../types/pot";
 
+import { floorTo10 } from "../../domain/settlement";
 import { pickupTolerance } from "./pickupTime";
 
 export function recommendPots(criteria: Criteria, pots: readonly Pot[], now = Date.now()) {
@@ -13,7 +14,7 @@ export function recommendPots(criteria: Criteria, pots: readonly Pot[], now = Da
     )
     .map(pot => {
       const splitCount = pot.participants + 1;
-      const deliveryShare = Math.ceil(pot.deliveryFee / splitCount);
+      const deliveryShare = floorTo10(pot.deliveryFee / splitCount);
       const total = pot.foodPrice + deliveryShare + pot.serviceFee;
       const reasons = ["예산 이내", "픽업존 일치"];
       if (criteria.mealStyle !== "상관없어요") {

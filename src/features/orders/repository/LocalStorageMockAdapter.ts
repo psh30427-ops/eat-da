@@ -202,6 +202,10 @@ export class LocalStorageMockAdapter implements OrderRepository {
   }
 
   async createOrder(input: CreateOrderInput, now: Date) {
+    if (input.sourcePotId) {
+      const existing = (await this.listOrders()).find(order => order.sourcePotId === input.sourcePotId);
+      if (existing) return { order: existing, notifications: [] };
+    }
     const result = domainCreateOrder(input, now);
     return this.persistMutation(result, true);
   }
