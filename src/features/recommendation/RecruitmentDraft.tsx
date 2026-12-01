@@ -1,8 +1,8 @@
 import { isPotCapacity, MIN_POT_PEOPLE, MAX_POT_PEOPLE } from "@/domain/potPolicy";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { mealStyles, pickupZones, type Criteria } from "../../types/pot";
+import { mealStyles, pickupZones, type Criteria } from "./types/pot";
 import { parseRecruitment } from "./parseRecruitment";
-import { hasMultiplePickupTimes, parseSeoulDateTime, seoulDateTime } from "./pickupTime";
+import { hasMultiplePickupTimes, parseSeoulDateTime, seoulDateTime } from "@/domain/pickupTime";
 
 const pickupFormatter = new Intl.DateTimeFormat("ko-KR", {
   timeZone: "Asia/Seoul", month: "long", day: "numeric", hour: "numeric", minute: "2-digit",

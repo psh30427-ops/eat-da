@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { periods, weekdays, type PotInsights } from "../../types/potInsights";
+import { periods, weekdays, type PotInsights } from "./types/potInsights";
 
 import { parseInsightsQuestion, type MealQuestion } from "./parseInsightsQuestion";
 import { mealPickupDate, recommendMeal } from "./recommendMeal";
-import { seoulDateTime } from "./pickupTime";
+import { seoulDateTime } from "@/domain/pickupTime";
 import type { RecruitmentSeed } from "./RecruitmentDraft";
 
 const pickupTime = new Intl.DateTimeFormat("ko-KR", {

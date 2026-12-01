@@ -1,20 +1,4 @@
-import { parseSeoulDateTime, seoulDateTime } from './pickupTime'
-
-export function formatSchedule(value) {
-  return value?.replace('T', ' ')
-}
-
-export function defaultSchedule() {
-  const now = Date.now()
-  return {
-    deadline: seoulDateTime(now + 60 * 60_000),
-    pickupTime: seoulDateTime(now + 90 * 60_000),
-  }
-}
-
-export function deadlineTimestamp(value) {
-  return /^\d{4}-\d{2}-\d{2}T/.test(value ?? '') ? parseSeoulDateTime(value) : undefined
-}
+import { deadlineTimestamp } from '@/domain/pickupTime'
 
 export function toRecommendationPot(pot) {
   const deadline = deadlineTimestamp(pot.deadline)

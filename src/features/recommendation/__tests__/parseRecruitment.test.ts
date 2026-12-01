@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
-import { test } from "node:test";
-import { parseRecruitment } from "../src/features/recommendation/parseRecruitment";
+import { test } from "vitest";
+import { parseRecruitment } from "../parseRecruitment";
 
 test("모집 조건 네 가지를 추출한다", () => {
   const now = Date.parse("2026-11-30T10:00:00+09:00");

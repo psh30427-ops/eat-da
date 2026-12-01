@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { AuthModal } from '@/features/auth';
 import { useEatda } from '@/features/orders/context/EatdaProvider';
-import { CreateMockOrderModal } from './CreateMockOrderModal';
+import { CreateMockOrderModal } from '@/features/orders/components/CreateMockOrderModal';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();

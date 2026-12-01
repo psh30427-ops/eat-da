@@ -1,6 +1,6 @@
-import type { Criteria } from "../../types/pot";
+import type { Criteria } from "./types/pot";
 
-import { parsePickupTime } from "./pickupTime";
+import { parsePickupTime } from "@/domain/pickupTime";
 
 const koreanDigits = "영일이삼사오육칠팔구";
 

@@ -2,12 +2,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { isPotCapacity, POT_CAPACITIES, POT_PICKUP_ZONES } from '@/domain/potPolicy'
 import { useEatda } from '@/features/orders/context/EatdaProvider'
-import { parseSeoulDateTime, seoulDateTime } from '@/features/recommendation/pickupTime'
+import { defaultSchedule, formatSchedule, parseSeoulDateTime, seoulDateTime } from '@/domain/pickupTime'
 import { Search, Plus, MapPin, Clock3, Users, ArrowLeft, X, Utensils, ChevronRight, SlidersHorizontal, CheckCircle2 } from 'lucide-react'
-import { categories, pickupPlaces } from './data'
-import { getPot, getPots, createPot, joinPot, isPotOpen, linkPotToOrder } from './api'
-import TeamRecommendations from './src/features/recommendation/TeamRecommendations'
-import { defaultSchedule, formatSchedule } from './src/features/recommendation/teamPots'
+import { categories, pickupPlaces } from './seedPots'
+import { getPot, getPots, createPot, joinPot, isPotOpen, linkPotToOrder } from './potRepository'
+import TeamRecommendations from '@/features/recommendation/TeamRecommendations'
 
 const money = (n) => `${Number(n).toLocaleString('ko-KR')}원`
 
@@ -20,7 +19,7 @@ const emptyForm = () => ({
 
 const teamPlaces = { 'CLC 앞': 'CLC', '기숙사': '기숙사 정문' }
 
-function App() {
+function PotDiscoveryPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const { orders, actions, virtualNow, currentUser, openAuthModal } = useEatda()
@@ -270,4 +269,4 @@ function App() {
   )
 }
 
-export default App
+export default PotDiscoveryPage

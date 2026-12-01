@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
-import { test } from "node:test";
-import { recommendPots } from "../src/features/recommendation/recommend";
-import type { Criteria, Pot } from "../src/types/pot";
+import { test } from "vitest";
+import { recommendPots } from "../recommend";
+import type { Criteria, Pot } from "../types/pot";
 
 const criteria: Criteria = { budget: 8000, pickupZone: "CLC 앞", mealStyle: "따로 먹어요" };
 const pot: Pot = {

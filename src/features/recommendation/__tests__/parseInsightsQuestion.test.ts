@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
-import { test } from "node:test";
-import { parseInsightsQuestion } from "../src/features/recommendation/parseInsightsQuestion";
+import { test } from "vitest";
+import { parseInsightsQuestion } from "../parseInsightsQuestion";
 
 test("인기 메뉴 질문에서 요일과 시간대를 추출한다", () => {
   assert.deepEqual(parseInsightsQuestion("금요일 저녁에 뭐가 인기야?"), { intent: "popular", day: 5, period: 3 });

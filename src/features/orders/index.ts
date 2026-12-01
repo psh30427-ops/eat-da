@@ -1,6 +1,5 @@
 export * from './context/EatdaProvider';
 export * from './repository';
-export * from './components/AppShell';
 export * from './components/CreateMockOrderModal';
 export * from './components/OrderCard';
 export * from './components/OrderListPage';

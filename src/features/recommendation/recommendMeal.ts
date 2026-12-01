@@ -1,7 +1,7 @@
-import type { Pot } from "../../types/pot";
-import { periods } from "../../types/potInsights";
+import type { Pot } from "./types/pot";
+import { periods } from "./types/potInsights";
 import type { MealQuestion } from "./parseInsightsQuestion";
-import { parseSeoulDateTime, seoulDateTime, seoulDay } from "./pickupTime";
+import { parseSeoulDateTime, seoulDateTime, seoulDay } from "@/domain/pickupTime";
 import { recommendPots } from "./recommend";
 
 export function mealPickupDate(question: MealQuestion, now = Date.now()): string | undefined {

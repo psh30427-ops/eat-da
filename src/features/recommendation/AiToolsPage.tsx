@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getPots, isPotOpen } from '../../../api'
-import { sampleOrders } from '../../data/sampleOrders'
-import { periods, type PotInsights } from '../../types/potInsights'
+import { getPots, isPotOpen } from '@/features/pots/potRepository'
+import { sampleOrders } from './data/sampleOrders'
+import { periods, type PotInsights } from './types/potInsights'
 import { PotInsightsPanel } from './PotInsightsPanel'
 import { RecruitmentDraft, type RecruitmentSeed } from './RecruitmentDraft'
-import { seoulDateTime } from './pickupTime'
+import { seoulDateTime } from '@/domain/pickupTime'
 import { toRecommendationPot } from './teamPots'
 
 async function loadInsights(query: URLSearchParams): Promise<PotInsights> {
