@@ -2,6 +2,12 @@
 
 한림대학교 캠퍼스 공동배달 통합 데모입니다. React와 Vite로 한 앱에서 팟 탐색·참여, AI 추천, 모집글, 학번 로그인, 주문·수령·정산, 절약 리포트를 시연할 수 있습니다.
 
+## 앱 프리뷰
+
+[디자인 브랜치 앱 열기](https://eat-da-git-design-pot-discovery-home-psh30427-ops.vercel.app/)
+
+`design/pot-discovery-home` 브랜치의 Vercel 프리뷰입니다. 팀원은 설치 없이 브라우저에서 팟 탐색 화면을 확인할 수 있습니다.
+
 ## 팀원용 로컬 실행
 
 1. [Git](https://git-scm.com/downloads)과 [Node.js 22 LTS](https://nodejs.org/en/download)를 설치합니다. 설치한 뒤 터미널을 새로 열고 `git --version`, `node --version`, `npm --version`으로 확인합니다.
