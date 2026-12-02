@@ -2,16 +2,52 @@
 
 한림대학교 캠퍼스 공동배달 통합 데모입니다. React와 Vite로 한 앱에서 팟 탐색·참여, AI 추천, 모집글, 학번 로그인, 주문·수령·정산, 절약 리포트를 시연할 수 있습니다.
 
-## 실행 및 검증
+## 앱 프리뷰
 
-```powershell
-npm.cmd ci
-npm.cmd run dev
-npm.cmd test
-npm.cmd run build
+[디자인 브랜치 프리뷰](https://eat-da-git-design-pot-discovery-home-psh30427-ops.vercel.app/)
+
+`design/pot-discovery-home` 브랜치의 Vercel 프리뷰입니다. 일반 주소는 Vercel 로그인을 요구할 수 있습니다. 팀원은 별도로 전달받은 공유 링크로 로그인 없이 앱을 열 수 있습니다. 공유 링크에는 접근 코드가 포함되므로 공개 저장소에 올리지 않습니다.
+
+## 팀원용 로컬 실행
+
+1. [Git](https://git-scm.com/downloads)과 [Node.js 22 LTS](https://nodejs.org/en/download)를 설치합니다. 설치한 뒤 터미널을 새로 열고 `git --version`, `node --version`, `npm --version`으로 확인합니다.
+2. 프로젝트를 둘 폴더에서 아래 명령을 순서대로 실행합니다. Windows에서는 명령 프롬프트(CMD), macOS·Linux에서는 터미널을 사용합니다.
+
+```bash
+git clone --branch design/pot-discovery-home --single-branch https://github.com/psh30427-ops/eat-da.git
+cd eat-da
+npm ci
+npm run dev
 ```
 
-터미널에 표시된 로컬 주소를 엽니다. 상단의 로그인·회원가입으로 시연 계정을 사용합니다.
+3. 터미널에 표시된 `Local` 주소를 브라우저에서 엽니다. 기본 주소는 `http://localhost:5173`입니다.
+4. 상단 **로그인**에서 시연 계정을 선택해 팟 탐색, AI 추천, 주문·수령을 확인합니다. 로컬 데모 실행에는 별도 `.env` 설정이나 외부 AI API 키가 필요하지 않습니다. 팟과 모집글 초안은 각자 브라우저에 저장됩니다.
+
+실행을 종료하려면 터미널에서 `Ctrl+C`를 누릅니다. 이미 복제했다면 디자인 브랜치에서 `git pull`로 최신 변경을 받은 뒤 `npm ci`와 `npm run dev`를 실행합니다.
+
+### 테스트와 빌드
+
+```bash
+npm test
+npm run build
+```
+
+## 팀 Vercel 프리뷰 배포
+
+1. Vercel 대시보드에서 `psh30427-ops/eat-da` 저장소에 연결된 프로젝트를 엽니다. 연결된 프로젝트가 없다면 **Add New → Project**에서 저장소를 가져옵니다. 첫 배포가 `main`의 **Production**으로 표시되면 배포 버튼을 누르기 전에 팀에 확인합니다.
+2. 프로젝트의 **배치** 탭에서 `design/pot-discovery-home` 브랜치의 **미리보기**를 찾습니다. 이미 있으면 해당 배포를 열고 최신 커밋인지 확인합니다. 새 프리뷰가 필요하면 브랜치 주소를 입력합니다.
+
+   ```text
+   https://github.com/psh30427-ops/eat-da/tree/design/pot-discovery-home
+   ```
+
+3. 배포 환경이 **Preview**인지 확인하고 생성합니다. 저장소 루트의 `vercel.json`에 Vite, `npm ci`, `npm run build`, 출력 폴더 `dist`, 앱 경로 새로고침 설정이 들어 있습니다. 데모에 필요한 별도 환경 변수는 없습니다.
+4. 상태가 **준비됨**이 되면 **방문**으로 앱을 엽니다. 홈과 `/ai` 직접 접속을 확인하고, 배포 상세의 **공유하기**에서 팀원용 공유 링크를 복사합니다. 해당 링크를 로그아웃 상태의 브라우저에서 확인합니다.
+5. 확인한 공유 링크를 팀원에게 직접 전달합니다. 접근 코드가 포함된 공유 링크는 공개 README에 올리지 않습니다.
+
+프리뷰 검토가 끝날 때까지 `main` 배포와 [PR #1](https://github.com/psh30427-ops/eat-da/pull/1) 병합은 보류합니다.
+
+[Vercel 공식 안내 — Git 브랜치에서 배포 만들기](https://vercel.com/docs/git#creating-a-deployment-from-a-git-reference)
 
 ## 코드 위치
 
