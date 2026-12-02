@@ -7,18 +7,19 @@ import { defaultSchedule, formatSchedule, parseSeoulDateTime, seoulDateTime } fr
 import { Search, Plus, MapPin, Clock3, Users, ArrowLeft, X, Utensils, ChevronRight, SlidersHorizontal, CheckCircle2 } from 'lucide-react'
 import { categories, pickupPlaces } from './seedPots'
 import { getPot, getPots, createPot, joinPot, isPotOpen, linkPotToOrder } from './potRepository'
+import { ORDER_TYPE_LABEL } from '@/features/orders/utils/orderLabels'
 import TeamRecommendations from '@/features/recommendation/TeamRecommendations'
 
 const money = (n) => `${Number(n).toLocaleString('ko-KR')}원`
 
 const emptyForm = () => ({
-  store: '', menu: '', category: '한식', type: '따로 먹기',
+  store: '', menu: '', category: '한식', type: '따로 먹기', orderType: 'INDIVIDUAL',
   place: '일송기념도서관', maxPeople: 4, minOrder: 18000, currentAmount: 0,
   foodPrice: 0, deliveryFee: 0, serviceFee: 0, description: '',
   ...defaultSchedule(),
 })
 
-const teamPlaces = { 'CLC 앞': 'CLC', '기숙사': '기숙사 정문' }
+const teamPlaces = { '기숙사': '기숙사 1관' }
 
 function PotDiscoveryPage() {
   const location = useLocation()
@@ -35,6 +36,13 @@ function PotDiscoveryPage() {
   const [showCreate, setShowCreate] = useState(false)
   const [notice, setNotice] = useState('')
   const [form, setForm] = useState(emptyForm)
+  const [joinMenu, setJoinMenu] = useState('')
+  const [joinPrice, setJoinPrice] = useState('')
+
+  useEffect(() => {
+    setJoinMenu('')
+    setJoinPrice('')
+  }, [selected?.id])
 
   async function refresh() {
     const data = await getPots()
@@ -47,6 +55,14 @@ function PotDiscoveryPage() {
       if (!active) return
       setPots(data)
       const state = location.state
+      if (state?.openCreate || state?.recruitment || state?.potId) {
+        navigate(location.pathname, { replace: true, state: null })
+      }
+      if (state?.openCreate) {
+        setSelected(null)
+        setShowCreate(true)
+        if (!currentUser) openAuthModal('login')
+      }
       if (state?.potId) setSelected(data.find(pot => String(pot.id) === state.potId) ?? null)
       if (state?.recruitment && isPotCapacity(state.recruitment.people)) {
         const draft = state.recruitment
@@ -108,7 +124,7 @@ function PotDiscoveryPage() {
   async function handleJoin(id) {
     if (!currentUser) return openAuthModal('login')
     try {
-      const updated = await joinPot(id, currentUser)
+      const updated = await joinPot(id, currentUser, { menu: joinMenu, foodPrice: Number(joinPrice) })
       await refresh()
       setSelected(updated)
       notify('팟 참여가 완료됐어요!')
@@ -132,6 +148,10 @@ function PotDiscoveryPage() {
       if (latest.orderId) return navigate('/orders/' + latest.orderId)
       if (latest.participants.length < 2) return notify('두 명 이상 참여하면 주문을 시작할 수 있어요.')
 
+      const isShared = latest.orderType === 'FOOD_SHARE'
+      if (!isShared && latest.currentAmount < latest.minOrder) {
+        return notify('최소 주문 금액을 채운 뒤 주문을 시작해 주세요.')
+      }
       const menuItems = [{ id: sourcePotId + '-menu', name: latest.menu, price: latest.foodPrice, quantity: 1 }]
       const recruitMinutes = Math.max(5, Math.floor((parseSeoulDateTime(latest.deadline) - virtualNow.getTime()) / 60_000))
       const result = await actions.createOrder({
@@ -139,21 +159,30 @@ function PotDiscoveryPage() {
         title: latest.menu,
         storeName: latest.store,
         storeCategory: latest.category,
-        orderType: 'INDIVIDUAL',
+        orderType: latest.orderType || 'INDIVIDUAL',
+        sharedTotalFoodAmount: isShared ? latest.foodPrice * latest.participants.length : undefined,
+        recruitDeadlineAt: new Date(parseSeoulDateTime(latest.deadline)).toISOString(),
+        plannedPickupAt: new Date(parseSeoulDateTime(latest.pickupTime)).toISOString(),
         pickupZoneId: POT_PICKUP_ZONES[latest.place],
         totalDeliveryFee: latest.deliveryFee,
         soloDeliveryFee: latest.deliveryFee,
         platformFeePerPerson: latest.serviceFee,
         minOrderAmount: latest.minOrder,
-        targetParticipantCount: latest.maxPeople,
+        targetParticipantCount: latest.participants.length,
         recruitMinutes,
         leaderItems: menuItems,
         initialParticipants: latest.participants
           .filter(participant => participant.userId !== latest.hostId)
-          .map(participant => ({ ...participant, items: menuItems })),
+          .map(participant => ({ ...participant, items: isShared ? [] : [{
+            id: sourcePotId + '-' + participant.userId,
+            name: participant.menu || latest.menu,
+            price: participant.foodPrice || latest.foodPrice,
+            quantity: 1,
+          }] })),
       })
       if (result) {
         linkPotToOrder(latest.id, result.order.id)
+        if (result.order.status === 'RECRUITING') await actions.closeRecruitment(result.order.id)
         navigate('/orders/' + result.order.id)
       }
     } catch (error) {
@@ -178,7 +207,7 @@ function PotDiscoveryPage() {
             <div className="detail-card">
               <div className={`detail-visual ${selected.color || 'lavender'}`}><span>{selected.emoji}</span><label>{selected.status}</label></div>
               <div className="detail-content">
-                <div className="eyebrow">{selected.category} · {selected.type}</div>
+                <div className="eyebrow">{selected.category} · {selected.type} · {ORDER_TYPE_LABEL[selected.orderType || 'INDIVIDUAL']}</div>
                 <h1>{selected.store}</h1><p className="muted">{selected.menu}</p>
                 <div className="detail-stats">
                   <div><Users/><b>{selected.people}/{selected.maxPeople}명</b><small>현재 참여 인원</small></div>
@@ -190,6 +219,12 @@ function PotDiscoveryPage() {
                 <p className="progress-caption">최소 주문 금액까지 {money(Math.max(0, selected.minOrder - selected.currentAmount))} 남았어요.</p>
                 <div className="description"><b>팟 소개</b><p>{selected.description || '함께 주문할 분을 찾고 있어요.'}</p></div>
                 <div className="host-line"><span className="avatar">{selected.host?.[0] || '잇'}</span><span><b>{selected.host}</b><small>팟장</small></span></div>
+                {!isMember && !orderStarted && isPotOpen(selected) && selected.orderType !== 'FOOD_SHARE' && (
+                  <div className="form-grid">
+                    <label>내가 주문할 메뉴<input value={joinMenu} onChange={(e) => setJoinMenu(e.target.value)} placeholder="예: 마라탕"/></label>
+                    <label>내 메뉴 금액 (원)<input type="number" min="1" step="1" value={joinPrice} onChange={(e) => setJoinPrice(e.target.value)}/></label>
+                  </div>
+                )}
                 <button className="primary-btn wide" disabled={isMember || orderStarted || !isPotOpen(selected)} onClick={() => handleJoin(selected.id)}>
                   {isMember ? '이미 참여한 팟이에요' : orderStarted || !isPotOpen(selected) ? '모집이 완료됐어요' : '이 팟에 참여하기'}
                 </button>
@@ -225,7 +260,7 @@ function PotDiscoveryPage() {
               <div className="section-heading"><div><h2>지금 모집 중인 팟 <span>{filtered.length}</span></h2><p>마음에 드는 팟을 찾아 참여해 보세요.</p></div><button className="primary-btn create-btn" onClick={() => { if (!currentUser) return openAuthModal('login'); setForm(emptyForm()); setShowCreate(true) }}><Plus size={18}/> 팟 만들기</button></div>
               <div className="filter-row">
                 <div className="chips">{categories.map((c) => <button key={c} className={category === c ? 'chip active' : 'chip'} onClick={() => setCategory(c)}>{c}</button>)}</div>
-                <div className="sort-wrap"><select value={type} onChange={(e) => setType(e.target.value)}><option value="전체">전체 주문 방식</option><option>따로 먹기</option><option>같이 먹기</option></select><select value={sort} onChange={(e) => setSort(e.target.value)}><option>마감 임박순</option><option>인원 적은 순</option></select></div>
+                <div className="sort-wrap"><select value={type} onChange={(e) => setType(e.target.value)}><option value="전체">전체 식사 방식</option><option>따로 먹기</option><option>같이 먹기</option></select><select value={sort} onChange={(e) => setSort(e.target.value)}><option>마감 임박순</option><option>인원 적은 순</option></select></div>
               </div>
               {filtered.length ? <div className="pot-grid">{filtered.map((pot) => {
                 const splitCount = pot.people + (pot.people < pot.maxPeople ? 1 : 0)
@@ -240,6 +275,7 @@ function PotDiscoveryPage() {
                     <div className="pot-card-top">
                       <span className={pot.status === '마감 임박' ? 'pot-status urgent' : 'pot-status'}>{pot.status}</span>
                       <span className="pot-category">{pot.category}</span>
+                      <span className="pot-category">{ORDER_TYPE_LABEL[pot.orderType || 'INDIVIDUAL']}</span>
                       <span className="pot-deadline"><Clock3 size={14} aria-hidden="true"/>{formatSchedule(pot.deadline)} 마감</span>
                     </div>
                     <p className="pot-store">{pot.store}</p>
@@ -272,11 +308,12 @@ function PotDiscoveryPage() {
             <label>가게 이름<input required value={form.store} onChange={(e) => updateForm('store', e.target.value)} placeholder="예: 마라공방"/></label>
             <label>메뉴<input required value={form.menu} onChange={(e) => updateForm('menu', e.target.value)} placeholder="예: 마라탕, 꿔바로우"/></label>
             <label>음식 카테고리<select value={form.category} onChange={(e) => updateForm('category', e.target.value)}>{categories.filter(c => c !== '전체').map(c => <option key={c}>{c}</option>)}</select></label>
-            <label>주문 방식<select value={form.type} onChange={(e) => updateForm('type', e.target.value)}><option>따로 먹기</option><option>같이 먹기</option></select></label>
+            <label>식사 방식<select value={form.type} onChange={(e) => updateForm('type', e.target.value)}><option>따로 먹기</option><option>같이 먹기</option></select></label>
+            <label>공동배달 방식<select value={form.orderType} onChange={(e) => updateForm('orderType', e.target.value)}><option value="INDIVIDUAL">각자 메뉴 주문</option><option value="MIN_ORDER">각자 메뉴로 최소금액 채우기</option><option value="FOOD_SHARE">한 메뉴 나눠 먹기</option></select></label>
             <label>픽업 장소<select value={form.place} onChange={(e) => updateForm('place', e.target.value)}>{pickupPlaces.map(p => <option key={p}>{p}</option>)}</select></label>
             <label>모집 마감 (한국 시간)<input type="datetime-local" required value={form.deadline} onInput={(e) => updateForm('deadline', e.currentTarget.value)}/></label>
             <label>픽업 예정 (한국 시간)<input type="datetime-local" required value={form.pickupTime} onInput={(e) => updateForm('pickupTime', e.currentTarget.value)}/></label>
-            <label>1인 음식값 (원)<input type="number" required min="1" step="1" value={form.foodPrice || ''} onChange={(e) => updateForm('foodPrice', Number(e.target.value))}/></label>
+            <label>{form.orderType === 'FOOD_SHARE' ? '1인 예상 음식값 (원)' : '팟장 메뉴값 (원)'}<input type="number" required min="1" step="1" value={form.foodPrice || ''} onChange={(e) => updateForm('foodPrice', Number(e.target.value))}/></label>
             <label>전체 배달비 (원)<input type="number" required min="0" step="1" value={form.deliveryFee} onChange={(e) => updateForm('deliveryFee', Number(e.target.value))}/></label>
             <label>1인 이용료 (원)<input type="number" required min="0" step="1" value={form.serviceFee} onChange={(e) => updateForm('serviceFee', Number(e.target.value))}/></label>
             <label>최대 참여 인원<select value={form.maxPeople} onChange={(e) => updateForm('maxPeople', Number(e.target.value))}>{POT_CAPACITIES.map(n => <option key={n} value={n}>{n}명</option>)}</select></label>

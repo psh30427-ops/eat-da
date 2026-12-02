@@ -155,6 +155,9 @@ export function SettlementReceiptCard({ order }: { order: Order }) {
                 <td className="py-2.5 font-semibold text-[#1F1A17] dark:text-[#FAF5F0]">
                   {p.userName}
                   {p.isLeader ? ' (주도자)' : ''}
+                  <span className="block text-[11px] font-normal text-[#786B63] dark:text-[#B8ABA3]">
+                    {order.participants.find(participant => participant.userId === p.userId)?.items.map(item => item.name).join(', ')}
+                  </span>
                 </td>
                 <td className="py-2.5 text-[#786B63] dark:text-[#B8ABA3]">
                   {PARTICIPANT_STATUS_LABEL[p.status]}

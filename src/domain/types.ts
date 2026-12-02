@@ -131,6 +131,7 @@ export interface SettlementBreakdown {
 
 export interface Order {
   sourcePotId?: string;
+  plannedPickupAt?: string;
   platformFeePerPerson?: number;
   id: string;
   title: string;
@@ -256,6 +257,8 @@ export interface CreateOrderParticipantInput {
 
 export interface CreateOrderInput {
   sourcePotId?: string;
+  plannedPickupAt?: string;
+  recruitDeadlineAt?: string;
   platformFeePerPerson?: number;
   title?: string;
   storeName: string;

@@ -16,6 +16,26 @@ import {
 const T0 = new Date('2026-11-29T12:00:00.000Z');
 
 describe('orderCreation & joinOrder domain engine', () => {
+  it('keeps the pot pickup schedule and distinct participant menus in its order', () => {
+    const deadline = new Date(T0.getTime() + 60 * 60_000).toISOString();
+    const pickup = new Date(T0.getTime() + 90 * 60_000).toISOString();
+    const input = {
+      sourcePotId: 'pot-1', storeName: '테스트 식당', storeCategory: '한식',
+      orderType: 'INDIVIDUAL' as const, pickupZoneId: 'CLC_FRONT' as const,
+      leader: { userId: 'host', userName: '팟장', items: [{ id: 'a', name: '비빔밥', price: 7000, quantity: 1 }] },
+      initialParticipants: [{ userId: 'guest', userName: '참여자', items: [{ id: 'b', name: '김치찌개', price: 11000, quantity: 1 }] }],
+      totalDeliveryFee: 3000, soloDeliveryFee: 3000, minOrderAmount: 15000,
+      targetParticipantCount: 3, recruitDeadlineAt: deadline, plannedPickupAt: pickup,
+    };
+    const order = createOrder(input, T0).order;
+    expect(order.recruitDeadlineAt).toBe(deadline);
+    expect(order.plannedPickupAt).toBe(pickup);
+    expect(order.participants.map(p => p.items[0].name)).toEqual(['비빔밥', '김치찌개']);
+    expect(() => createOrder({ ...input, plannedPickupAt: deadline }, T0)).toThrowError(DomainRuleError);
+    expect(() => joinOrder(order, { userId: 'late', userName: '늦은 참여자' }, [
+      { id: 'c', name: '추가 메뉴', price: 8000, quantity: 1 },
+    ], T0)).toThrowError(DomainRuleError);
+  });
   it('creates MIN_ORDER, INDIVIDUAL, and FOOD_SHARE orders cleanly', () => {
     const minRes = createOrder(
       {

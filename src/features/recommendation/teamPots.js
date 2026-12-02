@@ -7,7 +7,7 @@ export function toRecommendationPot(pot) {
   if (!Number.isFinite(deadline) || !Number.isFinite(pickupTime) ||
       !prices.every(price => Number.isSafeInteger(price) && price >= 0)) return null
 
-  const pickupZone = { CLC: 'CLC 앞', '기숙사 정문': '기숙사' }[pot.place] ?? pot.place
+  const pickupZone = pot.place.startsWith('기숙사') ? '기숙사' : pot.place === 'CLC' ? 'CLC 앞' : pot.place
   return {
     id: String(pot.id),
     restaurant: pot.store,

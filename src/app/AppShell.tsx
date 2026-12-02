@@ -18,7 +18,6 @@ import {
 } from 'lucide-react';
 import { AuthModal } from '@/features/auth';
 import { useEatda } from '@/features/orders/context/EatdaProvider';
-import { CreateMockOrderModal } from '@/features/orders/components/CreateMockOrderModal';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
@@ -256,7 +255,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 md:pb-12">{children}</main>
-      <CreateMockOrderModal />
       <AuthModal />
 
       {/* Mobile bottom navigation */}

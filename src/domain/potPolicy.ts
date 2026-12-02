@@ -5,7 +5,10 @@ export const POT_PICKUP_ZONES = {
   '학생회관': 'STUDENT_UNION',
   '창의관': 'CHANGUI_HALL',
   '기숙사 정문': 'DORM_1',
+  '기숙사 1관': 'DORM_1',
+  '기숙사 2관': 'DORM_2',
   'CLC': 'CLC_FRONT',
+  'CLC 앞': 'CLC_FRONT',
 } satisfies Record<string, PickupZoneId>
 
 export const MIN_POT_PEOPLE = 2

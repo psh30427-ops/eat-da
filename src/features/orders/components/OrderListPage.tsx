@@ -25,7 +25,6 @@ export function OrderListPage() {
     currentUser,
     virtualNow,
     isLoading,
-    setIsCreateModalOpen,
     openAuthModal,
   } = useEatda();
   const [filter, setFilter] = useState<FilterTab>('ALL');
@@ -150,14 +149,14 @@ export function OrderListPage() {
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsCreateModalOpen(true)}
+        <Link
+          to="/"
+          state={{ openCreate: true }}
           className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#FF6B35] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#E85B28]"
         >
           <Plus className="h-3.5 w-3.5" />
-          <span>새 공동배달 만들기</span>
-        </button>
+          <span>새 팟 만들기</span>
+        </Link>
       </div>
 
       {/* Order cards grid */}

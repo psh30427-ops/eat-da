@@ -143,6 +143,7 @@ export function OrderDetailPage({ orderId }: { orderId: string }) {
                 <MapPin className="h-3.5 w-3.5 text-[#FF6B35]" />
                 {zoneInfo.name} ({zoneInfo.landmark})
               </span>
+              {order.plannedPickupAt && <span>픽업 예정 {formatDateTimeKR(order.plannedPickupAt)}</span>}
               <span className="inline-flex items-center gap-1">
                 <Users className="h-3.5 w-3.5 text-[#FF6B35]" />
                 주도자 {order.leaderName} · 활성 {active.length}명
@@ -300,6 +301,8 @@ export function OrderDetailPage({ orderId }: { orderId: string }) {
                 >
                   참여 취소하기 (100% 환불)
                 </button>
+              ) : order.sourcePotId ? (
+                <p className="text-xs text-[#786B63] dark:text-[#B8ABA3]">팟에서 주문이 시작되어 추가 참여할 수 없습니다.</p>
               ) : order.orderType === 'FOOD_SHARE' ? (
                 <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F3E8DF] bg-[#FFFBF7] p-3.5 dark:border-[#2F2925] dark:bg-[#161311]">
                   <span className="text-xs font-semibold text-[#5C514A] dark:text-[#C9BCB4]">

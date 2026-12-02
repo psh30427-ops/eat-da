@@ -76,6 +76,7 @@ export function OrderCard({ order }: { order: Order }) {
           <MapPin className="h-3.5 w-3.5 text-[#FF6B35]" />
           {PICKUP_ZONE_SHORT_LABEL[order.pickupZoneId]}
         </span>
+        {order.plannedPickupAt && <span>픽업 예정 {formatDateTimeKR(order.plannedPickupAt)}</span>}
         <span className="inline-flex items-center gap-1">
           <Users className="h-3.5 w-3.5 text-[#FF6B35]" />
           {active.length}명 참여

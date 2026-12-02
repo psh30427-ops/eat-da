@@ -60,7 +60,13 @@ export function createOrder(
 
   const nowIso = now.toISOString();
   const recruitMinutes = Math.max(5, Math.floor(input.recruitMinutes ?? 30));
-  const recruitDeadlineAt = new Date(now.getTime() + recruitMinutes * 60_000).toISOString();
+  const recruitDeadlineAt = input.recruitDeadlineAt ?? new Date(now.getTime() + recruitMinutes * 60_000).toISOString();
+  if (!Number.isFinite(Date.parse(recruitDeadlineAt)) || Date.parse(recruitDeadlineAt) <= now.getTime()) {
+    throw new DomainRuleError('INVALID_RECRUIT_DEADLINE', '모집 마감은 현재 이후여야 합니다.');
+  }
+  if (input.plannedPickupAt && (!Number.isFinite(Date.parse(input.plannedPickupAt)) || Date.parse(input.plannedPickupAt) <= Date.parse(recruitDeadlineAt))) {
+    throw new DomainRuleError('INVALID_PICKUP_TIME', '픽업 예정은 모집 마감 이후여야 합니다.');
+  }
 
   const rawParticipants = [
     { ...input.leader, isLeader: true },
@@ -138,6 +144,7 @@ export function createOrder(
   const order: Order = {
     id: orderId,
     ...(input.sourcePotId ? { sourcePotId: input.sourcePotId } : {}),
+    ...(input.plannedPickupAt ? { plannedPickupAt: input.plannedPickupAt } : {}),
     ...(input.platformFeePerPerson !== undefined ? { platformFeePerPerson: input.platformFeePerPerson } : {}),
     title: input.title?.trim() || typeDefaultTitle,
     storeName,
@@ -191,6 +198,9 @@ export function joinOrder(
 ): OrderMutationResult {
   if (order.status !== 'RECRUITING') {
     throw new DomainRuleError('JOIN_ONLY_IN_RECRUITING', '모집 중인 팟에만 참여할 수 있습니다.');
+  }
+  if (order.sourcePotId) {
+    throw new DomainRuleError('POT_ORDER_ALREADY_STARTED', '팟에서 주문이 시작되어 추가 참여할 수 없습니다.');
   }
 
   const existing = order.participants.find((p) => p.userId === user.userId);
