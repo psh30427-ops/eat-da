@@ -22,3 +22,86 @@ footer{border-top:1px solid #eeecf4;background:#fff;padding:22px max(24px,calc((
 .team-recommendations ul { list-style: none; padding: 0; }
 .team-recommendations li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 10px 0; border-bottom: 1px solid #e5e2ee; }
 .team-recommendations li p { margin: 5px 0; }
+
+.pot-home {
+  --pot-accent: #bb401f;
+  --pot-ink: #251c17;
+  --pot-muted: #6d5649;
+  --pot-border: #eddfd4;
+  color: var(--pot-ink);
+  background: #fcf8f4;
+}
+
+.pot-home .hero {
+  min-height: 178px;
+  padding: 28px 36px;
+  background: linear-gradient(110deg, #fff0e4, #ffe0cd);
+  border: 1px solid #f9dcc9;
+}
+
+.pot-home .hero h1 { color: var(--pot-ink); }
+.pot-home .hero h1 em, .pot-home .hero-tag, .pot-home .art-note,
+.pot-home .art-spark { color: var(--pot-accent); }
+.pot-home .hero p { color: var(--pot-muted); }
+.pot-home .hero-tag span { background: #ee744a; }
+.pot-home .hero-art { height: 124px; }
+.pot-home .food-bowl { font-size: 78px; }
+.pot-home .search-panel { margin: 20px 0 30px; }
+.pot-home .search-box input { min-width: 0; color: var(--pot-ink); }
+.pot-home .search-box input::placeholder,
+.pot-home .section-heading p { color: var(--pot-muted); }
+.pot-home .search-box, .pot-home .filter-select, .pot-home .sort-wrap select,
+.pot-home .chip, .pot-home .team-recommendations,
+.pot-home .team-recommendation-form input { border-color: var(--pot-border); }
+.pot-home .section-heading h2 span { background: #ffeadc; color: var(--pot-accent); }
+.pot-home .primary-btn { background: var(--pot-accent); box-shadow: none; }
+.pot-home .primary-btn:hover { background: #9f3319; }
+.pot-home .chip { color: var(--pot-muted); }
+.pot-home .chip.active { color: #fff; background: var(--pot-ink); border-color: var(--pot-ink); }
+.pot-home .search-box:focus-within, .pot-home .filter-select:focus-within,
+.pot-home :is(button, select):focus-visible { outline: 2px solid var(--pot-accent); outline-offset: 3px; }
+
+.pot-home .pot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.pot-home .pot-card {
+  min-width: 0;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-color: var(--pot-border);
+  border-radius: 16px;
+  box-shadow: 0 1px 1px #4326100c;
+}
+
+.pot-home .pot-card:hover { transform: none; border-color: #e89e7e; box-shadow: 0 4px 12px #6b341214; }
+.pot-card-top, .pot-card-meta, .pot-card-bottom { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.pot-status, .pot-category { border-radius: 999px; padding: 4px 9px; font-size: 12px; font-weight: 800; }
+.pot-status { background: #fff0bf; color: #794609; }
+.pot-status.urgent { background: #ffe0d3; color: #982f17; }
+.pot-category { background: #fff1e8; color: #8e401f; }
+.pot-deadline { display: flex; gap: 4px; align-items: center; margin-left: auto; color: var(--pot-muted); font-size: 12px; }
+.pot-store { margin: 0; color: var(--pot-muted); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.pot-card-summary { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+.pot-card-summary h3 { margin: 0; min-width: 0; font-size: 19px; line-height: 1.35; font-weight: 850; overflow-wrap: anywhere; }
+.pot-price { flex-shrink: 0; display: grid; justify-items: end; }
+.pot-price span { color: var(--pot-muted); font-size: 12px; }
+.pot-price strong { color: var(--pot-accent); font-size: 20px; line-height: 1.3; white-space: nowrap; }
+.pot-card-meta { color: var(--pot-muted); font-size: 13px; gap: 8px 15px; }
+.pot-card-meta span, .pot-card-bottom strong { display: inline-flex; align-items: center; gap: 4px; }
+.pot-card-meta svg { color: var(--pot-accent); flex-shrink: 0; }
+.pot-card-meta b { color: var(--pot-ink); }
+.pot-card-bottom { padding-top: 11px; margin-top: auto; border-top: 1px solid var(--pot-border); justify-content: space-between; font-size: 12px; color: var(--pot-muted); }
+.pot-card-bottom strong { color: var(--pot-accent); }
+
+@media (max-width: 600px) {
+  .pot-home .pot-grid { grid-template-columns: minmax(0, 1fr); }
+  .pot-home .pot-card { padding: 14px; }
+  .pot-home .hero { min-height: 155px; padding: 20px; }
+  .pot-home .hero-art { display: none; }
+  .pot-home .hero p { max-width: none; }
+  .pot-home .chip, .pot-home .create-btn, .pot-home .sort-wrap select { min-height: 44px; }
+  .pot-home .search-box { flex: none; }
+  .pot-card-summary h3 { font-size: 17px; }
+  .pot-price strong { font-size: 18px; }
+}
+@media (max-width: 600px) { .pot-home .hero h1 { font-size: 19px; line-height: 1.4; letter-spacing: -0.7px; } }

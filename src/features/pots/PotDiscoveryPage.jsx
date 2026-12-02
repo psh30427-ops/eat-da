@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { floorTo10 } from '@/domain/settlement'
 import { isPotCapacity, POT_CAPACITIES, POT_PICKUP_ZONES } from '@/domain/potPolicy'
 import { useEatda } from '@/features/orders/context/EatdaProvider'
 import { defaultSchedule, formatSchedule, parseSeoulDateTime, seoulDateTime } from '@/domain/pickupTime'
@@ -169,7 +170,7 @@ function PotDiscoveryPage() {
   const orderStarted = selected && (selected.orderId || orders.some(order => order.sourcePotId === String(selected.id)))
 
   return (
-    <div className="pot-app">
+    <div className={selected ? "pot-app" : "pot-app pot-home"}>
       <div className="main">
         {selected ? (
           <section className="detail-page">
@@ -221,21 +222,42 @@ function PotDiscoveryPage() {
             </section>
 
             <section className="content-section">
-              <div className="section-heading"><div><div className="eyebrow">FIND YOUR POT</div><h2>지금 모집 중인 팟 <span>{filtered.length}</span></h2><p>마음에 드는 팟을 찾아 참여해 보세요.</p></div><button className="primary-btn create-btn" onClick={() => { if (!currentUser) return openAuthModal('login'); setForm(emptyForm()); setShowCreate(true) }}><Plus size={18}/> 팟 만들기</button></div>
+              <div className="section-heading"><div><h2>지금 모집 중인 팟 <span>{filtered.length}</span></h2><p>마음에 드는 팟을 찾아 참여해 보세요.</p></div><button className="primary-btn create-btn" onClick={() => { if (!currentUser) return openAuthModal('login'); setForm(emptyForm()); setShowCreate(true) }}><Plus size={18}/> 팟 만들기</button></div>
               <div className="filter-row">
                 <div className="chips">{categories.map((c) => <button key={c} className={category === c ? 'chip active' : 'chip'} onClick={() => setCategory(c)}>{c}</button>)}</div>
                 <div className="sort-wrap"><select value={type} onChange={(e) => setType(e.target.value)}><option value="전체">전체 주문 방식</option><option>따로 먹기</option><option>같이 먹기</option></select><select value={sort} onChange={(e) => setSort(e.target.value)}><option>마감 임박순</option><option>인원 적은 순</option></select></div>
               </div>
-              {filtered.length ? <div className="pot-grid">{filtered.map((pot) => (
-                <button className="pot-card" key={pot.id} onClick={() => setSelected(pot)}>
-                  <div className={`pot-visual ${pot.color || 'lavender'}`}><span>{pot.emoji}</span><label>{pot.status}</label><small>{pot.category}</small></div>
-                  <div className="pot-body"><div className="store-line"><h3>{pot.store}</h3><span className="people"><Users size={14}/>{pot.people}/{pot.maxPeople}</span></div><p className="menu-line">{pot.menu}</p>
-                    <div className="pot-meta"><span><MapPin size={13}/>{pot.place}</span><span><Clock3 size={13}/>{formatSchedule(pot.deadline)} 마감</span></div>
-                    <div className="mini-progress"><div><span>최소주문 달성률</span><b>{progress(pot)}%</b></div><div className="progress-track"><div style={{ width: `${progress(pot)}%` }}/></div></div>
-                    <div className="card-bottom"><span>최소 {money(pot.minOrder)}</span><strong>팟 보기 <ChevronRight size={15}/></strong></div>
-                  </div>
-                </button>
-              ))}</div> : <div className="empty"><span>🔎</span><b>조건에 맞는 팟이 없어요.</b><p>검색어나 필터를 바꾸거나 새로운 팟을 만들어 보세요.</p><button className="text-btn" onClick={() => {setQuery('');setCategory('전체');setPlace('전체 장소');setType('전체')}}>필터 초기화</button></div>}
+              {filtered.length ? <div className="pot-grid">{filtered.map((pot) => {
+                const splitCount = pot.people + (pot.people < pot.maxPeople ? 1 : 0)
+                const hasPrice = pot.foodPrice > 0 && [pot.foodPrice, pot.deliveryFee, pot.serviceFee]
+                  .every(price => Number.isSafeInteger(price) && price >= 0)
+                const estimate = hasPrice
+                  ? money(pot.foodPrice + floorTo10(pot.deliveryFee / splitCount) + pot.serviceFee)
+                  : '미정'
+
+                return (
+                  <button className="pot-card" key={pot.id} onClick={() => setSelected(pot)}>
+                    <div className="pot-card-top">
+                      <span className={pot.status === '마감 임박' ? 'pot-status urgent' : 'pot-status'}>{pot.status}</span>
+                      <span className="pot-category">{pot.category}</span>
+                      <span className="pot-deadline"><Clock3 size={14} aria-hidden="true"/>{formatSchedule(pot.deadline)} 마감</span>
+                    </div>
+                    <p className="pot-store">{pot.store}</p>
+                    <div className="pot-card-summary">
+                      <h3>{pot.menu}</h3>
+                      <div className="pot-price"><span>1인 예상 가격</span><strong>{estimate}</strong></div>
+                    </div>
+                    <div className="pot-card-meta">
+                      <span><MapPin size={16} aria-hidden="true"/><b>{pot.place}</b></span>
+                      <span><Users size={15} aria-hidden="true"/>{pot.people}/{pot.maxPeople}명</span>
+                    </div>
+                    <div className="pot-card-bottom">
+                      <span>최소 주문 {money(pot.minOrder)} · {progress(pot)}% 달성</span>
+                      <strong>상세 보기 <ChevronRight size={15} aria-hidden="true"/></strong>
+                    </div>
+                  </button>
+                )
+              })}</div> : <div className="empty"><span>🔎</span><b>조건에 맞는 팟이 없어요.</b><p>검색어나 필터를 바꾸거나 새로운 팟을 만들어 보세요.</p><button className="text-btn" onClick={() => {setQuery('');setCategory('전체');setPlace('전체 장소');setType('전체')}}>필터 초기화</button></div>}
             </section>
           </>
         )}

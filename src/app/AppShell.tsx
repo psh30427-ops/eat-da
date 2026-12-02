@@ -89,7 +89,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <span className="text-base font-extrabold tracking-tight text-[#1F1A17] dark:text-[#FAF5F0]">
                     잇다
                   </span>
-                  <span className="ml-1.5 text-xs font-semibold text-[#FF6B35]">
+                  <span className="ml-1.5 hidden text-xs font-semibold text-[#FF6B35] sm:inline">
                     한림대
                   </span>
                 </div>
@@ -236,7 +236,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <button
                     type="button"
                     onClick={() => openAuthModal('login')}
-                    className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#F3E8DF] bg-white px-3 text-xs font-bold text-[#1F1A17] transition hover:bg-orange-50 dark:border-[#2F2925] dark:bg-[#251F1B] dark:text-[#FAF5F0] dark:hover:bg-[#2F2722]"
+                    className="inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-[#F3E8DF] bg-white px-2 text-xs font-bold text-[#1F1A17] transition hover:bg-orange-50 dark:border-[#2F2925] dark:bg-[#251F1B] dark:text-[#FAF5F0] dark:hover:bg-[#2F2722]"
                   >
                     <LogIn className="h-3.5 w-3.5 text-[#FF6B35]" />
                     <span>로그인</span>
@@ -244,7 +244,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <button
                     type="button"
                     onClick={() => openAuthModal('signup')}
-                    className="inline-flex h-9 items-center rounded-xl bg-[#FF6B35] px-3 text-xs font-bold text-white shadow-xs transition hover:bg-[#E85B28]"
+                    className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-xl bg-[#FF6B35] px-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#E85B28]"
                   >
                     회원가입
                   </button>
