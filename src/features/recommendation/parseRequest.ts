@@ -1,3 +1,4 @@
+import { SOCIAL_MANAGEMENT_PICKUP } from "@/domain/potPolicy"
 import type { Criteria } from "./types/pot";
 
 import { parsePickupTime } from "@/domain/pickupTime";
@@ -28,7 +29,7 @@ export function parseRequest(text: string, now = Date.now()): Partial<Criteria> 
     ["CLC 앞", /\bclc\b/i],
     ["기숙사", /기숙사/],
     ["일송기념도서관", /일송\s*기념\s*도서관|일송/],
-    ["창의관", /창의관/],
+    [SOCIAL_MANAGEMENT_PICKUP, /사회\s*경영관|창의관/],
     ["학생회관", /학생\s*회관|학관/],
   ] as const).filter(([, pattern]) => pattern.test(normalized));
 

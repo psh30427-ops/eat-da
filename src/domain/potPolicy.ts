@@ -1,9 +1,11 @@
 import type { PickupZoneId } from './types'
 
+export const SOCIAL_MANAGEMENT_PICKUP = '사회 경영관 앞'
+
 export const POT_PICKUP_ZONES = {
   '일송기념도서관': 'ILSUNG_LIBRARY',
   '학생회관': 'STUDENT_UNION',
-  '창의관': 'CHANGUI_HALL',
+  [SOCIAL_MANAGEMENT_PICKUP]: 'CHANGUI_HALL',
   '기숙사 정문': 'DORM_1',
   '기숙사 1관': 'DORM_1',
   '기숙사 2관': 'DORM_2',

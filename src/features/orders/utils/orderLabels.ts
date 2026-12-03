@@ -1,3 +1,4 @@
+import { SOCIAL_MANAGEMENT_PICKUP } from "@/domain/potPolicy"
 import { OrderStatus, OrderType, ParticipantStatus, PickupZoneId } from '@/domain';
 
 export const ORDER_TYPE_LABEL: Record<OrderType, string> = {
@@ -40,7 +41,7 @@ export const PICKUP_ZONE_SHORT_LABEL: Record<PickupZoneId, string> = {
   DORM_1: '기숙사 1관',
   DORM_2: '기숙사 2관',
   ILSUNG_LIBRARY: '일송기념도서관',
-  CHANGUI_HALL: '창의관',
+  CHANGUI_HALL: SOCIAL_MANAGEMENT_PICKUP,
   STUDENT_UNION: '학생회관',
 };
 

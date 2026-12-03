@@ -1,3 +1,4 @@
+import { SOCIAL_MANAGEMENT_PICKUP } from "./potPolicy"
 import {
   MonthlySavingsPoint,
   Order,
@@ -54,7 +55,7 @@ export const CAMPUS_PICKUP_ZONES: Record<PickupZoneId, PickupZoneInfo> = {
     avgMonthlyGroupCount: 0, avgDeliveryFeeShare: 0, avgSoloDeliveryFee: 0,
   },
   CHANGUI_HALL: {
-    id: 'CHANGUI_HALL', name: '창의관', shortName: '창의관', landmark: '창의관',
+    id: 'CHANGUI_HALL', name: SOCIAL_MANAGEMENT_PICKUP, shortName: SOCIAL_MANAGEMENT_PICKUP, landmark: SOCIAL_MANAGEMENT_PICKUP,
     avgMonthlyGroupCount: 0, avgDeliveryFeeShare: 0, avgSoloDeliveryFee: 0,
   },
 };

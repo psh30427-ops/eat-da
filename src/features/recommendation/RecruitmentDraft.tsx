@@ -1,4 +1,4 @@
-import { isPotCapacity, MIN_POT_PEOPLE, MAX_POT_PEOPLE } from "@/domain/potPolicy";
+import { isPotCapacity, MIN_POT_PEOPLE, MAX_POT_PEOPLE, SOCIAL_MANAGEMENT_PICKUP } from "@/domain/potPolicy";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { mealStyles, pickupZones, type Criteria } from "./types/pot";
 import { parseRecruitment } from "./parseRecruitment";
@@ -70,7 +70,7 @@ export function RecruitmentDraft({ seed, onApply }: {
   const resetDialog = useRef<HTMLDialogElement>(null);
   const [pickupDate, setPickupDate] = useState(initial.pickupDate ?? "");
   const [pickupClock, setPickupClock] = useState(initial.pickupClock ?? "");
-  const [pickupZone, setPickupZone] = useState(initial.pickupZone ?? "");
+  const [pickupZone, setPickupZone] = useState(initial.pickupZone === "창의관" ? SOCIAL_MANAGEMENT_PICKUP : initial.pickupZone ?? "");
   const [people, setPeople] = useState(initial.people ?? "");
   const [mealStyle, setMealStyle] = useState(initial.mealStyle ?? "");
   const [periodLabel, setPeriodLabel] = useState(initial.periodLabel);
@@ -154,7 +154,7 @@ export function RecruitmentDraft({ seed, onApply }: {
     setMenu(contents.menu);
     setPickupDate(contents.pickupDate ?? "");
     setPickupClock(contents.pickupClock ?? "");
-    setPickupZone(contents.pickupZone ?? "");
+    setPickupZone(contents.pickupZone === "창의관" ? SOCIAL_MANAGEMENT_PICKUP : contents.pickupZone ?? "");
     setPeople(contents.people ?? "");
     setMealStyle(contents.mealStyle ?? "");
     setPeriodLabel(contents.periodLabel);

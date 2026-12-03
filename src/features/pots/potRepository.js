@@ -1,7 +1,7 @@
 // 현재는 화면 개발을 위한 localStorage 기반 임시 API입니다.
 // 실제 백엔드가 준비되면 이 파일의 함수 내부를 fetch 요청으로 교체하면 됩니다.
 import { initialPots } from './seedPots'
-import { isPotCapacity, POT_PICKUP_ZONES } from '@/domain/potPolicy'
+import { isPotCapacity, POT_PICKUP_ZONES, SOCIAL_MANAGEMENT_PICKUP } from '@/domain/potPolicy'
 import { deadlineTimestamp } from '@/domain/pickupTime'
 
 export function isPotOpen(pot, now = Date.now()) {
@@ -21,7 +21,7 @@ const read = () => {
     const pots = JSON.parse(saved)
     if (!Array.isArray(pots)) return initialPots
     const migrated = pots.map(pot => {
-      const canonicalPlace = pot.place === '기숙사 정문' ? '기숙사 1관' : pot.place === 'CLC' ? 'CLC 앞' : pot.place
+      const canonicalPlace = pot.place === '창의관' ? SOCIAL_MANAGEMENT_PICKUP : pot.place === '기숙사 정문' ? '기숙사 1관' : pot.place === 'CLC' ? 'CLC 앞' : pot.place
       const seed = initialPots.find(item => item.id === pot.id)
       if (!seed || pot.pickupTime) return canonicalPlace === pot.place ? pot : { ...pot, place: canonicalPlace }
       const participants = (pot.participants?.length ? pot.participants : seed.participants)
