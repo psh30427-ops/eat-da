@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>잇다 · 공유 팟 테스트</title>
+<link rel="stylesheet" href="/style.css">
+<main>
+  <h1>공유 팟 테스트</h1>
+  <p id="message" role="status" aria-live="polite"></p>
+  <form id="login" hidden>
+    <label>이메일<input name="email" type="email" autocomplete="username" required></label>
+    <label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label>
+    <button>로그인</button>
+  </form>
+  <section id="workspace" hidden>
+    <div class="actions"><button id="refresh">목록 새로고침</button><button id="logout">로그아웃</button></div>
+    <form id="create">
+      <h2>팟 만들기</h2>
+      <label>팟 이름<input name="title" maxlength="100" required></label>
+      <label>픽업존<select name="pickup" required>
+        <option>사회 경영관 앞</option><option>CLC 앞</option><option>학생회관</option>
+        <option>일송기념도서관</option><option>기숙사 1관</option><option>기숙사 2관</option>
+      </select></label>
+      <label>모집 마감 (이 기기 시간)<input name="deadline" type="datetime-local" required></label>
+      <label>정원<input name="capacity" type="number" min="2" max="8" value="3" required></label>
+      <button>만들기</button>
+    </form>
+    <h2>팟 목록</h2>
+    <p id="list-message" role="status"></p>
+    <ul id="pots"></ul>
+  </section>
+</main>
+<script type="module" src="/main.js"></script>
+</html>

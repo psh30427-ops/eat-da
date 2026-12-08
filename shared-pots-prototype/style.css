@@ -1,0 +1,12 @@
+:root { font: 16px system-ui, sans-serif; color: #252241; background: #f6f5fc; }
+main { max-width: 38rem; margin: 2rem auto; padding: 0 1rem; }
+form, li { background: #fff; border: 1px solid #ddd9ed; border-radius: 12px; padding: 1rem; }
+form { display: grid; gap: .8rem; }
+[hidden] { display: none !important; }
+label { display: grid; gap: .3rem; }
+button, input, select { font: inherit; padding: .55rem; }
+button { background: #5038a1; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+button:disabled { background: #eae7f2; color: #49445d; cursor: default; }
+.actions { display: flex; gap: .5rem; margin-bottom: 1rem; }
+ul { display: grid; gap: .6rem; padding: 0; list-style: none; }
+li h3 { margin: 0; }
